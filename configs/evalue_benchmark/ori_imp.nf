@@ -453,13 +453,244 @@ process compute_extra_psa_tcs {
         """
 }
 
+// ==============================================================================
+// Section 4: de novo MSA (MaxAlign ON / OFF) -> amp, enr, imp & TCS/TCSr2
+// ==============================================================================
+
+process denovo_build_msa {
+    label 'short'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa" }, mode: 'copy',
+        pattern: '*.denovo.fa', saveAs: { _fn -> "${id}.fa" }
+
+    input:
+        tuple val(id), val(eval_val), val(variant), path(ori_fa), path(hom_fa)
+        path maxalign_pl
+
+    output:
+        tuple val(id), val(eval_val), val(variant), path("${id}.denovo.fa"), path("${id}.denovo.poisson.phy"), path(ori_fa), path(hom_fa), emit: denovo_data
+
+    script:
+        def threads      = task.cpus ?: 4
+        def use_maxalign = variant.contains('maxa_on')
+        """
+        set -euo pipefail
+        if [[ ! -s "${hom_fa}" ]]; then
+            mafft --anysymbol --quiet --auto --thread ${threads} --threadit 0 "${ori_fa}" \
+            | awk '/^>/{if(x) print x; print; x=""; next} {x=x\$0} END{print x}' \
+            > _amp.fa
+        else
+            cat "${ori_fa}" "${hom_fa}" > combined.fa
+            mafft --anysymbol --quiet --auto --thread ${threads} --threadit 0 combined.fa \
+            | awk '/^>/{if(x) print x; print; x=""; next} {x=x\$0} END{print x}' \
+            > _amp.fa
+        fi
+
+        if [[ "${use_maxalign}" == "true" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${ori_fa}" > _keepids.txt
+            awk -v kf="_keepids.txt" '
+                BEGIN { while ((getline l < kf) > 0) keep[l] = 1 }
+                /^>/ {
+                    sid = substr(\$1, 2)
+                    if (sid in keep) { print ">+" substr(\$0, 2) }
+                    else             { print }
+                    next
+                }
+                { print }
+            ' _amp.fa > _preprocessed.fa
+
+            perl "${maxalign_pl}" -p _preprocessed.fa \
+            | awk '/^>/{if(x) print x; print; x=""; next} {x=x\$0} END{print x}' \
+            > "${id}.denovo.fa"
+        else
+            cp _amp.fa "${id}.denovo.fa"
+        fi
+
+        python3 -m src.msa_distance matrix "${id}.denovo.fa" "${id}.denovo.poisson.phy"
+        """
+}
+
+process denovo_infer_msa_ml {
+    label 'tree'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa_ml/tree_amp" }, mode: 'copy',
+        pattern: '*.amp.rooted.nwk', saveAs: { _fn -> "${id}.amp.nwk" }
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa_ml/tree_enr" }, mode: 'copy',
+        pattern: '*.enr.nwk'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), path(msa_fa), path(phy_file), path(ori_fa), path(hom_fa)
+        path mad_script
+
+    output:
+        tuple val(id), val(eval_val), val(variant), val('msa_ml'), path("${id}.amp.rooted.nwk"), path("${id}.enr.nwk"), emit: trees
+
+    script:
+        def threads = task.cpus ?: 4
+        """
+        set -euo pipefail
+        NSEQ=\$(grep -c '^>' "${msa_fa}" || true)
+        if [[ "\${NSEQ}" -lt 4 ]]; then
+            iqtree -s "${msa_fa}" -pre "${id}.ml" -T ${threads} -m JTT+I+G4 -keep-ident
+        else
+            iqtree -s "${msa_fa}" -pre "${id}.ml" -T ${threads} -m JTT+I+G4 -B 1000 -keep-ident
+        fi
+        cp "${id}.ml.treefile" _raw.nwk
+        python3 "${mad_script}" _raw.nwk -n
+        head -n 1 _raw.nwk.rooted > "${id}.amp.rooted.nwk"
+
+        if [[ -s "${hom_fa}" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${hom_fa}" > tips.txt
+            if command -v gotree &>/dev/null; then
+                gotree prune -i "${id}.amp.rooted.nwk" -f tips.txt -o "${id}.enr.nwk"
+            else
+                cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+            fi
+            rm -f tips.txt
+        else
+            cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+        fi
+        python3 -m src.msa_distance clean-tree "${id}.enr.nwk"
+        """
+}
+
+process denovo_infer_fastme_poisson {
+    label 'short'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/fastme_poisson/tree_amp" }, mode: 'copy',
+        pattern: '*.amp.rooted.nwk', saveAs: { _fn -> "${id}.amp.nwk" }
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/fastme_poisson/tree_enr" }, mode: 'copy',
+        pattern: '*.enr.nwk'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), path(msa_fa), path(phy_file), path(ori_fa), path(hom_fa)
+        path mad_script
+
+    output:
+        tuple val(id), val(eval_val), val(variant), val('fastme_poisson'), path("${id}.amp.rooted.nwk"), path("${id}.enr.nwk"), emit: trees
+
+    script:
+        """
+        set -euo pipefail
+        fastme -m N -n -s -i "${phy_file}" -o _raw.nwk
+        python3 -m src.msa_distance clean-tree _raw.nwk
+        python3 "${mad_script}" _raw.nwk -n
+        head -n 1 _raw.nwk.rooted > "${id}.amp.rooted.nwk"
+
+        if [[ -s "${hom_fa}" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${hom_fa}" > tips.txt
+            if command -v gotree &>/dev/null; then
+                gotree prune -i "${id}.amp.rooted.nwk" -f tips.txt -o "${id}.enr.nwk"
+            else
+                cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+            fi
+            rm -f tips.txt
+        else
+            cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+        fi
+        python3 -m src.msa_distance clean-tree "${id}.enr.nwk"
+        """
+}
+
+process denovo_infer_msa_nj {
+    label 'short'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa_nj/tree_amp" }, mode: 'copy',
+        pattern: '*.amp.rooted.nwk', saveAs: { _fn -> "${id}.amp.nwk" }
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa_nj/tree_enr" }, mode: 'copy',
+        pattern: '*.enr.nwk'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), path(msa_fa), path(phy_file), path(ori_fa), path(hom_fa)
+        path mad_script
+
+    output:
+        tuple val(id), val(eval_val), val(variant), val('msa_nj'), path("${id}.amp.rooted.nwk"), path("${id}.enr.nwk"), emit: trees
+
+    script:
+        """
+        set -euo pipefail
+        rapidnj "${phy_file}" -i pd -x _raw.nwk
+        python3 -m src.msa_distance clean-tree _raw.nwk
+        python3 "${mad_script}" _raw.nwk -n
+        head -n 1 _raw.nwk.rooted > "${id}.amp.rooted.nwk"
+
+        if [[ -s "${hom_fa}" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${hom_fa}" > tips.txt
+            if command -v gotree &>/dev/null; then
+                gotree prune -i "${id}.amp.rooted.nwk" -f tips.txt -o "${id}.enr.nwk"
+            else
+                cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+            fi
+            rm -f tips.txt
+        else
+            cp "${id}.amp.rooted.nwk" "${id}.enr.nwk"
+        fi
+        python3 -m src.msa_distance clean-tree "${id}.enr.nwk"
+        """
+}
+
+process denovo_infer_gs_poisson {
+    label 'short'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/gs_poisson/tree_amp" }, mode: 'copy',
+        pattern: '*.amp.nwk'
+    publishDir { "${params.output_dir}/e_${eval_val}/${variant}/gs_poisson/tree_enr" }, mode: 'copy',
+        pattern: '*.enr.nwk'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), path(msa_fa), path(phy_file), path(ori_fa), path(hom_fa)
+
+    output:
+        tuple val(id), val(eval_val), val(variant), val('gs_poisson'), path("${id}.amp.nwk"), path("${id}.enr.nwk"), emit: trees
+
+    script:
+        def gs2_bin = params.gs2_bin ?: 'gs2'
+        """
+        set -euo pipefail
+        "${gs2_bin}" -d -s -l "${phy_file}" > "${id}.amp.nwk"
+        python3 -m src.msa_distance clean-tree "${id}.amp.nwk"
+
+        if [[ -s "${hom_fa}" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${hom_fa}" > tips.txt
+            if command -v gotree &>/dev/null; then
+                gotree prune -i "${id}.amp.nwk" -f tips.txt -o "${id}.enr.nwk"
+            else
+                cp "${id}.amp.nwk" "${id}.enr.nwk"
+            fi
+            rm -f tips.txt
+        else
+            cp "${id}.amp.nwk" "${id}.enr.nwk"
+        fi
+        python3 -m src.msa_distance clean-tree "${id}.enr.nwk"
+        """
+}
+
+process compute_denovo_tcs {
+    label 'minimal'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), val(method), path(amp_tree), path(enr_tree)
+        path lineage_file
+        path tcs_script
+
+    output:
+        path "${id}.${eval_val}.${variant}.${method}.denovo.tcs.tsv", emit: tcs_row
+
+    script:
+        """
+        TCS_AMP=\$(python3 "${tcs_script}" "${amp_tree}" "${lineage_file}" 2>/dev/null | cut -f2 || echo "0.0")
+        TCS_ENR=\$(python3 "${tcs_script}" "${enr_tree}" "${lineage_file}" 2>/dev/null | cut -f2 || echo "0.0")
+        TCSR2_AMP=\$(python3 -m src.tcsr2 "${amp_tree}" "${lineage_file}" 2>/dev/null || echo "nan")
+        TCSR2_ENR=\$(python3 -m src.tcsr2 "${enr_tree}" "${lineage_file}" 2>/dev/null || echo "nan")
+        printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "${id}" "${eval_val}" "${variant}" "${method}" "\${TCS_AMP}" "\${TCS_ENR}" "\${TCSR2_AMP}" "\${TCSR2_ENR}" \
+            > "${id}.${eval_val}.${variant}.${method}.denovo.tcs.tsv"
+        """
+}
+
 workflow {
     def eval_list     = (params.evalues ?: '1e-100,1e-10,1e-3,1e-1,1e-0').toString().split(',').collect { it.trim() }.findAll { it }
     def keep_off_vars = ['maxa_on_keep_off', 'maxa_off_keep_off']
 
-    def mad_script   = file(params.mad_script)
-    def tcs_script   = file(params.tcs_script)
-    def lineage_file = file(params.lineage_file)
+    def mad_script      = file(params.mad_script)
+    def tcs_script      = file(params.tcs_script)
+    def maxalign_script = file(params.maxalign_script)
+    def lineage_file    = file(params.lineage_file)
 
     channel
         .fromPath("${params.input_dir}/*.{fa,fasta}", checkIfExists: true)
@@ -512,7 +743,7 @@ workflow {
             storeDir: "${params.output_dir}/report"
         )
 
-    // 2. Imp trees (keep_off only)
+    // 2. Imp trees (keep_off + denovo)
     channel
         .fromList(eval_list)
         .combine(channel.fromList(keep_off_vars))
@@ -524,6 +755,56 @@ workflow {
         }
         .combine(ori_fa_ch, by: 0)
         .map { id, ev, vr, amp_msa, ori_fa -> tuple(id, ev, vr, amp_msa, ori_fa) }
+        .set { keep_off_imp_inputs }
+
+    // 4. de novo MSA (MaxAlign ON / OFF) across all 5 E-values
+    def denovo_vars = ['denovo_maxa_on', 'denovo_maxa_off']
+
+    channel
+        .fromList(eval_list)
+        .flatMap { ev ->
+            file("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
+                def id = f.getSimpleName().replaceFirst(/\.homologs$/, '')
+                tuple(id, ev, f)
+            }
+        }
+        .combine(ori_fa_ch, by: 0)
+        .map { id, ev, hom_fa, ori_fa -> tuple(id, ev, ori_fa, hom_fa) }
+        .set { extra_psa_inputs }
+
+    extra_psa_inputs
+        .combine(channel.fromList(denovo_vars))
+        .map { id, ev, ori_fa, hom_fa, vr -> tuple(id, ev, vr, ori_fa, hom_fa) }
+        .set { denovo_inputs }
+
+    denovo_build_msa(denovo_inputs, maxalign_script)
+    denovo_infer_msa_ml(denovo_build_msa.out.denovo_data, mad_script)
+    denovo_infer_fastme_poisson(denovo_build_msa.out.denovo_data, mad_script)
+    denovo_infer_msa_nj(denovo_build_msa.out.denovo_data, mad_script)
+    denovo_infer_gs_poisson(denovo_build_msa.out.denovo_data)
+
+    denovo_infer_msa_ml.out.trees
+        .mix(
+            denovo_infer_fastme_poisson.out.trees,
+            denovo_infer_msa_nj.out.trees,
+            denovo_infer_gs_poisson.out.trees
+        )
+        .set { all_denovo_trees }
+
+    compute_denovo_tcs(all_denovo_trees, lineage_file, tcs_script)
+    compute_denovo_tcs.out.tcs_row
+        .map { f -> f.text.trim() }
+        .collectFile(
+            name: 'denovo_tcs_summary.tsv',
+            seed: "family_id\tevalue\tvariant\tmethod\ttcs_amp\ttcs_enr\ttcsr2_amp\ttcsr2_enr",
+            newLine: true,
+            sort: true,
+            storeDir: "${params.output_dir}/report"
+        )
+
+    denovo_build_msa.out.denovo_data
+        .map { id, ev, vr, denovo_fa, _phy, ori_fa, _hom_fa -> tuple(id, ev, vr, denovo_fa, ori_fa) }
+        .mix(keep_off_imp_inputs)
         .set { imp_inputs }
 
     build_imp_msa_and_matrix(imp_inputs)
@@ -552,18 +833,6 @@ workflow {
         )
 
     // 3. Extra PSA (nw10, sw10, sw20) across all 5 E-values
-    channel
-        .fromList(eval_list)
-        .flatMap { ev ->
-            file("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
-                def id = f.getSimpleName().replaceFirst(/\.homologs$/, '')
-                tuple(id, ev, f)
-            }
-        }
-        .combine(ori_fa_ch, by: 0)
-        .map { id, ev, hom_fa, ori_fa -> tuple(id, ev, ori_fa, hom_fa) }
-        .set { extra_psa_inputs }
-
     extra_psa_matrices(extra_psa_inputs)
     extra_psa_infer_trees(extra_psa_matrices.out.phys, mad_script)
 

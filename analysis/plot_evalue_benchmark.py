@@ -47,10 +47,12 @@ EVALUE_FLOAT_MAP: Dict[float, str] = {
 }
 
 MSA_VARIANTS: List[Tuple[str, str]] = [
-    ("maxa_on_keep_on", "MaxAlign ON + keeplength ON"),
-    ("maxa_on_keep_off", "MaxAlign ON + keeplength OFF"),
-    ("maxa_off_keep_on", "MaxAlign OFF + keeplength ON"),
-    ("maxa_off_keep_off", "MaxAlign OFF + keeplength OFF"),
+    ("maxa_on_keep_on", "addfragments + MaxAlign ON + keeplength ON"),
+    ("maxa_on_keep_off", "addfragments + MaxAlign ON + keeplength OFF"),
+    ("maxa_off_keep_on", "addfragments + MaxAlign OFF + keeplength ON"),
+    ("maxa_off_keep_off", "addfragments + MaxAlign OFF + keeplength OFF"),
+    ("denovo_maxa_on", "de novo + MaxAlign ON"),
+    ("denovo_maxa_off", "de novo + MaxAlign OFF"),
 ]
 
 METHOD_STYLES: Dict[str, Tuple[str, str]] = {
@@ -211,10 +213,11 @@ def load_and_compute_deltas(taxon_dir: Path) -> pd.DataFrame:
         )
 
     df = pd.read_csv(main_tsv, sep="\t")
-    extra_tsv = find_tsv(taxon_dir, "extra_psa_tcs_summary.tsv")
-    if extra_tsv is not None:
-        df_extra = pd.read_csv(extra_tsv, sep="\t")
-        df = pd.concat([df, df_extra], ignore_index=True)
+    for extra_name in ["extra_psa_tcs_summary.tsv", "denovo_tcs_summary.tsv"]:
+        extra_tsv = find_tsv(taxon_dir, extra_name)
+        if extra_tsv is not None:
+            df_extra = pd.read_csv(extra_tsv, sep="\t")
+            df = pd.concat([df, df_extra], ignore_index=True)
     df["evalue_str"] = df["evalue"].apply(normalize_evalue_str)
 
     df_ori = pd.read_csv(ori_tsv, sep="\t")
@@ -232,10 +235,10 @@ def load_and_compute_deltas(taxon_dir: Path) -> pd.DataFrame:
         df["tcs_imp"] = np.nan
         df["tcsr2_imp"] = np.nan
 
-    # For keep_on and PSA variants, imp == ori by design
-    is_keep_off = df["variant"].str.contains("keep_off", na=False)
-    df.loc[~is_keep_off, "tcs_imp"] = df.loc[~is_keep_off, "tcs_ori"]
-    df.loc[~is_keep_off, "tcsr2_imp"] = df.loc[~is_keep_off, "tcsr2_ori"]
+    # For keep_on and PSA variants, imp == ori by design; keep_off and denovo use computed imp
+    has_imp_var = df["variant"].str.contains("keep_off|denovo", na=False)
+    df.loc[~has_imp_var, "tcs_imp"] = df.loc[~has_imp_var, "tcs_ori"]
+    df.loc[~has_imp_var, "tcsr2_imp"] = df.loc[~has_imp_var, "tcsr2_ori"]
 
     for prefix in ["tcs", "tcsr2"]:
         enr = pd.to_numeric(df[f"{prefix}_enr"], errors="coerce")

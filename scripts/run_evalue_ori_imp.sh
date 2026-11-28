@@ -66,6 +66,7 @@ for cand in "/home/citrusml2004/gs/gs2" "$HOME/gs/gs2" "$(which gs2 2>/dev/null 
 done
 MAD_PY="${AMPLIPHY_DIR}/bin/mad.py"
 TCS_PY="${AMPLIPHY_DIR}/bin/tcs.py"
+MAXALIGN_PL="${AMPLIPHY_DIR}/bin/maxalign.pl"
 
 run_taxon() {
     local taxon="$1"
@@ -91,11 +92,14 @@ run_taxon() {
         --gs2_bin "$GS2_BIN" \
         --mad_script "$MAD_PY" \
         --tcs_script "$TCS_PY" \
+        --maxalign_script "$MAXALIGN_PL" \
         -resume > "$nxf_log" 2>&1
 
     echo "完了: $taxon"
-    echo "  -> ori レポート: $output_dir/report/ori_tcs_summary.tsv"
-    echo "  -> imp レポート: $output_dir/report/imp_tcs_summary.tsv"
+    echo "  -> ori レポート:       $output_dir/report/ori_tcs_summary.tsv"
+    echo "  -> imp レポート:       $output_dir/report/imp_tcs_summary.tsv"
+    echo "  -> extra PSA レポート: $output_dir/report/extra_psa_tcs_summary.tsv"
+    echo "  -> de novo レポート:   $output_dir/report/denovo_tcs_summary.tsv"
 }
 
 if [ "${#TARGET_TAXA[@]}" -gt 1 ]; then

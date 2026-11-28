@@ -1,3 +1,31 @@
+最終更新: 2026-11-29 06:47
+
+## 📈 進捗状況
+- [x] 完了: `scripts/run_evalue_ori_imp.sh`（`ori_imp.nf`）への `de novo`（`denovo_maxa_on` / `denovo_maxa_off`）の `amp`/`enr`/`imp` 計算追加、および `graph.md` への実験条件総まとめ作成 (完了日: 11/29)
+- [ ] 進行中: NIGSC スパコン上での `bsub < scripts/run_evalue_ori_imp.sh` 実行 (進捗率: 0% / 課題: スパコン上でのジョブ投入)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `run_evalue_ori_imp.sh` で `de novo`（MaxAlign あり・なし）の全 5 E-value 分の `amp`・`enr`・`imp` も同時に計算し、全実験条件を `graph.md` にまとめたい。
+- **[解決策]**:
+  1. `configs/evalue_benchmark/ori_imp.nf` に `denovo_build_msa` および 4 手法（`msa_ml`, `fastme_poisson`, `msa_nj`, `gs_poisson`）の `denovo` 推定・`compute_denovo_tcs`（`report/denovo_tcs_summary.tsv`）を追加し、さらに `denovo` MSA を `build_imp_msa_and_matrix` へ接続して `imp_tcs_summary.tsv` にも自動集計。
+  2. `scripts/run_evalue_ori_imp.sh` に `--maxalign_script "$MAXALIGN_PL"` を追加。
+  3. `analysis/plot_evalue_benchmark.py` が `denovo_tcs_summary.tsv` も自動統合し、`denovo_maxa_on` / `denovo_maxa_off` の 1×3 図を出力するよう対応。
+  4. `graph.md` に全実験条件（生物種・E-value・6 MSAバリアント・PSA手法・系統樹推定・評価指標）を整理。
+- **[パラメータ]**: `denovo_maxa_on`, `denovo_maxa_off`, `mafft --auto`, `maxalign.pl -p`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新コードを取得し、ジョブ投入:
+   `git pull origin main && bsub < scripts/run_evalue_ori_imp.sh`
+2. 完了後、ローカルの `results_evalue_bench/<taxon>/` へ以下 4 つの TSV をコピー:
+   - `ori_tcs_summary.tsv`
+   - `imp_tcs_summary.tsv`
+   - `extra_psa_tcs_summary.tsv`
+   - `denovo_tcs_summary.tsv`
+3. ローカルで作図スクリプトを実行:
+   `micromamba run -n pwa_enc python3 analysis/plot_evalue_benchmark.py`
+
+---
+
 最終更新: 2026-11-29 06:30
 
 ## 📈 進捗状況
