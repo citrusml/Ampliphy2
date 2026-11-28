@@ -373,6 +373,90 @@ def plot_1x3_errorbar(
     print(f"Saved: {out_dir / stem}.png")
 
 
+def plot_raw_enr_errorbar(
+    df: pd.DataFrame,
+    taxon: str,
+    metric_col: str,
+    variant_key: str,
+    variant_label: str,
+    methods: List[str],
+    out_dir: Path,
+) -> Path:
+    """
+    Generate a single-panel Mean ± SEM errorbar plot of raw scores (e.g. tcsr2_enr)
+    with E-value on the x-axis.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame loaded from tcs_summary.tsv. (unitless)
+    taxon : str
+        Taxon name. (unitless)
+    metric_col : str
+        Column name to plot (e.g. 'tcsr2_enr'). (unitless)
+    variant_key : str
+        MSA variant key or 'psa'. (unitless)
+    variant_label : str
+        Title label for the variant. (unitless)
+    methods : List[str]
+        Method keys to include. (unitless)
+    out_dir : Path
+        Output directory. (unitless)
+
+    Returns
+    -------
+    Path
+        Path to saved PNG figure.
+    """
+    fig, ax = plt.subplots(figsize=(7.5, 5.2))
+    x_base = np.arange(len(EVALUE_ORDER), dtype=float)
+    n_m = len(methods)
+    offsets = np.linspace(-0.22, 0.22, n_m) if n_m > 1 else [0.0]
+
+    for m_idx, method in enumerate(methods):
+        label_name, color = METHOD_STYLES.get(method, (method, "#333333"))
+        if variant_key == "psa":
+            sub_m = df[df["method"] == method]
+        else:
+            sub_m = df[(df["variant"] == variant_key) & (df["method"] == method)]
+
+        xs: List[float] = []
+        ys: List[float] = []
+        yerrs: List[float] = []
+        for e_idx, ev in enumerate(EVALUE_ORDER):
+            vals = pd.to_numeric(sub_m[sub_m["evalue_str"] == ev][metric_col], errors="coerce").dropna().to_numpy(dtype=float)
+            if len(vals) == 0:
+                continue
+            xs.append(x_base[e_idx] + offsets[m_idx])
+            ys.append(float(np.mean(vals)))
+            yerrs.append(float(np.std(vals, ddof=1) / np.sqrt(len(vals))) if len(vals) > 1 else 0.0)
+
+        if xs:
+            ax.errorbar(
+                xs, ys, yerr=yerrs,
+                fmt="-o", color=color, ecolor=color,
+                markersize=6, elinewidth=1.6, capsize=3.5, capthick=1.3,
+                alpha=0.9, label=label_name,
+            )
+
+    ax.set_xticks(x_base)
+    ax.set_xticklabels(EVALUE_ORDER)
+    ax.set_xlabel("MMseqs2 E-value threshold")
+    ax.set_ylabel(f"{metric_col} (Mean ± SEM)")
+    ax.set_title(f"{taxon.capitalize()} | {metric_col} vs E-value ({variant_label})", fontweight="bold")
+    ax.legend(loc="best", frameon=True)
+    plt.tight_layout()
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"{taxon}_{metric_col}_{variant_key}_evalue_errorbar"
+    png_path = out_dir / f"{stem}.png"
+    fig.savefig(png_path, dpi=300, bbox_inches="tight")
+    fig.savefig(out_dir / f"{stem}.pdf", bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved: {png_path}")
+    return png_path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot Delta_M+T, Delta_M, Delta_T vs E-value errorbars")
     parser.add_argument(
@@ -385,6 +469,11 @@ def main() -> None:
         nargs="+",
         default=["eukaryota", "bacteria"],
         help="Target taxa (default: eukaryota bacteria)",
+    )
+    parser.add_argument(
+        "--raw-enr",
+        action="store_true",
+        help="Plot raw tcsr2_enr directly without requiring ori/imp TSVs",
     )
     args = parser.parse_args()
 
@@ -400,6 +489,17 @@ def main() -> None:
 
     for taxon in args.taxa:
         taxon_dir = base_dir / taxon
+        if args.raw_enr:
+            main_tsv = find_tsv(taxon_dir, "tcs_summary.tsv")
+            if main_tsv is None:
+                raise FileNotFoundError(f"tcs_summary.tsv not found in {taxon_dir}")
+            df = pd.read_csv(main_tsv, sep="\t")
+            df["evalue_str"] = df["evalue"].apply(normalize_evalue_str)
+            for v_key, v_label in MSA_VARIANTS:
+                plot_raw_enr_errorbar(df, taxon, "tcsr2_enr", v_key, v_label, msa_methods, out_dir)
+            plot_raw_enr_errorbar(df, taxon, "tcsr2_enr", "psa", "PSA Methods (NW & SSS linear)", psa_methods, out_dir)
+            continue
+
         df = load_and_compute_deltas(taxon_dir)
         df.to_csv(taxon_dir / "tcs_deltas_merged.tsv", sep="\t", index=False)
 
