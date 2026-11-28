@@ -311,6 +311,7 @@ def compute_pwa_matrix(
     sensitivity: float = 7.5,
     gap_open: Optional[float] = None,
     gap_extend: Optional[float] = None,
+    align_mode: str = "global",
 ) -> Tuple[List[str], List[List[float]]]:
     """
     Compute pairwise evolutionary distance matrix from FASTA.
@@ -348,11 +349,11 @@ def compute_pwa_matrix(
     matrix = [[0.0 if i == j else 5.0 for j in range(n)] for i in range(n)]
 
     if method in ("ver1", "ver2"):
-        # Global pairwise alignment via Bio.Align.PairwiseAligner
+        # Pairwise alignment via Bio.Align.PairwiseAligner (global or local)
         from Bio.Align import PairwiseAligner, substitution_matrices
 
         aligner = PairwiseAligner()
-        aligner.mode = "global"
+        aligner.mode = align_mode if align_mode in ("global", "local") else "global"
         if is_nucl:
             aligner.match_score = 1.0
             aligner.mismatch_score = -3.0
@@ -368,6 +369,8 @@ def compute_pwa_matrix(
                 s1 = seq_dict[seq_ids[i]]
                 s2 = seq_dict[seq_ids[j]]
                 alns = aligner.align(s1, s2)
+                if len(alns) == 0:
+                    continue
                 best_aln = alns[0]
                 d = calculate_poisson_distance(best_aln[0], best_aln[1], is_nucleotide=is_nucl, method=method)
                 matrix[i][j] = d
@@ -676,8 +679,9 @@ def main() -> None:
     p_mat.add_argument("--method", choices=["ver2", "ver3", "local", "global"], default="ver2")
     p_mat.add_argument("-t", "--threads", type=int, default=4)
     p_mat.add_argument("-s", "--sensitivity", type=float, default=7.5)
-    p_mat.add_argument("--gap-open", type=float, default=None, help="Global alignment gap open score (e.g., -20.0)")
-    p_mat.add_argument("--gap-extend", type=float, default=None, help="Global alignment gap extend score (e.g., -2.0)")
+    p_mat.add_argument("--gap-open", type=float, default=None, help="Pairwise alignment gap open score (e.g., -10.0, -20.0)")
+    p_mat.add_argument("--gap-extend", type=float, default=None, help="Pairwise alignment gap extend score (e.g., -1.0, -2.0)")
+    p_mat.add_argument("--align-mode", choices=["global", "local"], default="global", help="Pairwise alignment mode (default: global)")
 
     # Subcommand: merge
     p_merge = subparsers.add_parser("merge", help="Merge original and homolog FASTA")
@@ -700,6 +704,7 @@ def main() -> None:
             sensitivity=args.sensitivity,
             gap_open=args.gap_open,
             gap_extend=args.gap_extend,
+            align_mode=args.align_mode,
         )
         save_as_phylip(seq_ids, matrix, args.output_matrix)
         print(f"Matrix saved to {args.output_matrix} ({len(seq_ids)} sequences)")

@@ -60,8 +60,14 @@ METHOD_STYLES: Dict[str, Tuple[str, str]] = {
     "gs_poisson": ("GS (Poisson)", "#c0392b"),
     "psa_nj_nw": ("PSA+NJ (NW -11/-1)", "#27ae60"),
     "psa_fastme_nw": ("PSA+FastME (NW -11/-1)", "#1e8449"),
+    "psa_nj_nw10": ("PSA+NJ (NW -10/-1)", "#2ecc71"),
+    "psa_fastme_nw10": ("PSA+FastME (NW -10/-1)", "#229954"),
     "psa_nj_nw20": ("PSA+NJ (NW -20/-2)", "#16a085"),
     "psa_fastme_nw20": ("PSA+FastME (NW -20/-2)", "#117864"),
+    "psa_nj_sw10": ("PSA+NJ (Local -10/-1)", "#3498db"),
+    "psa_fastme_sw10": ("PSA+FastME (Local -10/-1)", "#1f618d"),
+    "psa_nj_sw20": ("PSA+NJ (Local -20/-2)", "#f39c12"),
+    "psa_fastme_sw20": ("PSA+FastME (Local -20/-2)", "#b9770e"),
     "psa_nj_sss_linear": ("PSA+NJ (SSS linear)", "#8e44ad"),
     "psa_fastme_sss_linear": ("PSA+FastME (SSS linear)", "#5b2c6f"),
 }
@@ -205,6 +211,10 @@ def load_and_compute_deltas(taxon_dir: Path) -> pd.DataFrame:
         )
 
     df = pd.read_csv(main_tsv, sep="\t")
+    extra_tsv = find_tsv(taxon_dir, "extra_psa_tcs_summary.tsv")
+    if extra_tsv is not None:
+        df_extra = pd.read_csv(extra_tsv, sep="\t")
+        df = pd.concat([df, df_extra], ignore_index=True)
     df["evalue_str"] = df["evalue"].apply(normalize_evalue_str)
 
     df_ori = pd.read_csv(ori_tsv, sep="\t")
@@ -482,8 +492,10 @@ def main() -> None:
 
     msa_methods = ["msa_ml", "fastme_poisson", "msa_nj", "gs_poisson"]
     psa_methods = [
-        "psa_nj_nw", "psa_fastme_nw",
+        "psa_nj_nw10", "psa_fastme_nw10",
         "psa_nj_nw20", "psa_fastme_nw20",
+        "psa_nj_sw10", "psa_fastme_sw10",
+        "psa_nj_sw20", "psa_fastme_sw20",
         "psa_nj_sss_linear", "psa_fastme_sss_linear",
     ]
 

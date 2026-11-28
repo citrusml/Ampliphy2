@@ -125,7 +125,7 @@ process ori_psa_matrices {
         tuple val(id), path(ori_fa)
 
     output:
-        tuple val(id), path("${id}.nw.phy"), path("${id}.nw20.phy"), path("${id}.sss.phy"), emit: psa_phys
+        tuple val(id), path("${id}.nw.phy"), path("${id}.nw20.phy"), path("${id}.sss.phy"), path("${id}.nw10.phy"), path("${id}.sw10.phy"), path("${id}.sw20.phy"), emit: psa_phys
 
     script:
         def threads = task.cpus ?: 4
@@ -134,6 +134,9 @@ process ori_psa_matrices {
         python3 -m src.pwa_pipeline matrix "${ori_fa}" "${id}.nw.phy" --method ver2 -t ${threads}
         python3 -m src.pwa_pipeline matrix "${ori_fa}" "${id}.nw20.phy" --method ver2 -t ${threads} --gap-open -20.0 --gap-extend -2.0
         python3 -m src.sss_distance matrix "${ori_fa}" "${id}.sss.phy" --model linear --threads ${threads} --sensitivity 7.5 --evalue 10.0
+        python3 -m src.pwa_pipeline matrix "${ori_fa}" "${id}.nw10.phy" --method ver2 -t ${threads} --align-mode global --gap-open -10.0 --gap-extend -1.0
+        python3 -m src.pwa_pipeline matrix "${ori_fa}" "${id}.sw10.phy" --method ver2 -t ${threads} --align-mode local --gap-open -10.0 --gap-extend -1.0
+        python3 -m src.pwa_pipeline matrix "${ori_fa}" "${id}.sw20.phy" --method ver2 -t ${threads} --align-mode local --gap-open -20.0 --gap-extend -2.0
         """
 }
 
@@ -141,7 +144,7 @@ process ori_infer_psa_trees {
     label 'short'
 
     input:
-        tuple val(id), path(nw_phy), path(nw20_phy), path(sss_phy)
+        tuple val(id), path(nw_phy), path(nw20_phy), path(sss_phy), path(nw10_phy), path(sw10_phy), path(sw20_phy)
         path mad_script
 
     output:
@@ -151,6 +154,12 @@ process ori_infer_psa_trees {
         tuple val(id), val('psa_fastme_nw20'), path("${id}.psa_fastme_nw20.ori.nwk"), emit: t4
         tuple val(id), val('psa_nj_sss_linear'), path("${id}.psa_nj_sss_linear.ori.nwk"), emit: t5
         tuple val(id), val('psa_fastme_sss_linear'), path("${id}.psa_fastme_sss_linear.ori.nwk"), emit: t6
+        tuple val(id), val('psa_nj_nw10'), path("${id}.psa_nj_nw10.ori.nwk"), emit: t7
+        tuple val(id), val('psa_fastme_nw10'), path("${id}.psa_fastme_nw10.ori.nwk"), emit: t8
+        tuple val(id), val('psa_nj_sw10'), path("${id}.psa_nj_sw10.ori.nwk"), emit: t9
+        tuple val(id), val('psa_fastme_sw10'), path("${id}.psa_fastme_sw10.ori.nwk"), emit: t10
+        tuple val(id), val('psa_nj_sw20'), path("${id}.psa_nj_sw20.ori.nwk"), emit: t11
+        tuple val(id), val('psa_fastme_sw20'), path("${id}.psa_fastme_sw20.ori.nwk"), emit: t12
 
     script:
         """
@@ -179,6 +188,12 @@ process ori_infer_psa_trees {
         run_fastme "${nw20_phy}" "${id}.psa_fastme_nw20.ori.nwk"
         run_rapid  "${sss_phy}"  "${id}.psa_nj_sss_linear.ori.nwk"
         run_fastme "${sss_phy}"  "${id}.psa_fastme_sss_linear.ori.nwk"
+        run_rapid  "${nw10_phy}" "${id}.psa_nj_nw10.ori.nwk"
+        run_fastme "${nw10_phy}" "${id}.psa_fastme_nw10.ori.nwk"
+        run_rapid  "${sw10_phy}" "${id}.psa_nj_sw10.ori.nwk"
+        run_fastme "${sw10_phy}" "${id}.psa_fastme_sw10.ori.nwk"
+        run_rapid  "${sw20_phy}" "${id}.psa_nj_sw20.ori.nwk"
+        run_fastme "${sw20_phy}" "${id}.psa_fastme_sw20.ori.nwk"
         """
 }
 
@@ -334,6 +349,110 @@ process compute_imp_tcs {
         """
 }
 
+// ==============================================================================
+// Extra PSA Experiments: nw10 (global -10/-1), sw10 (local -10/-1), sw20 (local -20/-2)
+// ==============================================================================
+
+process extra_psa_matrices {
+    label 'short'
+
+    input:
+        tuple val(id), val(eval_val), path(ori_fa), path(hom_fa)
+
+    output:
+        tuple val(id), val(eval_val), path("${id}.nw10.phy"), path("${id}.sw10.phy"), path("${id}.sw20.phy"), path(hom_fa), emit: phys
+
+    script:
+        def threads = task.cpus ?: 4
+        """
+        set -euo pipefail
+        if [[ -s "${hom_fa}" ]]; then
+            python3 -m src.pwa_pipeline merge "${ori_fa}" "${hom_fa}" _amp.fa
+        else
+            cp "${ori_fa}" _amp.fa
+        fi
+        python3 -m src.pwa_pipeline matrix _amp.fa "${id}.nw10.phy" --method ver2 -t ${threads} --align-mode global --gap-open -10.0 --gap-extend -1.0
+        python3 -m src.pwa_pipeline matrix _amp.fa "${id}.sw10.phy" --method ver2 -t ${threads} --align-mode local  --gap-open -10.0 --gap-extend -1.0
+        python3 -m src.pwa_pipeline matrix _amp.fa "${id}.sw20.phy" --method ver2 -t ${threads} --align-mode local  --gap-open -20.0 --gap-extend -2.0
+        """
+}
+
+process extra_psa_infer_trees {
+    label 'short'
+
+    input:
+        tuple val(id), val(eval_val), path(nw10_phy), path(sw10_phy), path(sw20_phy), path(hom_fa)
+        path mad_script
+
+    output:
+        tuple val(id), val(eval_val), val('psa_nw10'), val('psa_nj_nw10'),     path("${id}.psa_nj_nw10.amp.nwk"),     path("${id}.psa_nj_nw10.enr.nwk"),     emit: t1
+        tuple val(id), val(eval_val), val('psa_nw10'), val('psa_fastme_nw10'), path("${id}.psa_fastme_nw10.amp.nwk"), path("${id}.psa_fastme_nw10.enr.nwk"), emit: t2
+        tuple val(id), val(eval_val), val('psa_sw10'), val('psa_nj_sw10'),     path("${id}.psa_nj_sw10.amp.nwk"),     path("${id}.psa_nj_sw10.enr.nwk"),     emit: t3
+        tuple val(id), val(eval_val), val('psa_sw10'), val('psa_fastme_sw10'), path("${id}.psa_fastme_sw10.amp.nwk"), path("${id}.psa_fastme_sw10.enr.nwk"), emit: t4
+        tuple val(id), val(eval_val), val('psa_sw20'), val('psa_nj_sw20'),     path("${id}.psa_nj_sw20.amp.nwk"),     path("${id}.psa_nj_sw20.enr.nwk"),     emit: t5
+        tuple val(id), val(eval_val), val('psa_sw20'), val('psa_fastme_sw20'), path("${id}.psa_fastme_sw20.amp.nwk"), path("${id}.psa_fastme_sw20.enr.nwk"), emit: t6
+
+    script:
+        """
+        set -euo pipefail
+        if [[ -s "${hom_fa}" ]]; then
+            awk '/^>/{print substr(\$1,2)}' "${hom_fa}" > tips.txt
+        else
+            : > tips.txt
+        fi
+
+        infer_pair() {
+            local phy="\$1"; local tool="\$2"; local amp_out="\$3"; local enr_out="\$4"
+            if [[ "\$tool" == "rapid" ]]; then
+                rapidnj "\$phy" -i pd -x _raw.nwk
+            else
+                fastme -m N -n -s -i "\$phy" -o _raw.nwk
+                rm -f "\${phy}_fastme_stat.txt"
+            fi
+            python3 -m src.msa_distance clean-tree _raw.nwk
+            python3 "${mad_script}" _raw.nwk -n
+            head -n 1 _raw.nwk.rooted > "\$amp_out"
+            if [[ -s tips.txt ]] && command -v gotree &>/dev/null; then
+                gotree prune -i "\$amp_out" -f tips.txt -o "\$enr_out"
+            else
+                cp "\$amp_out" "\$enr_out"
+            fi
+            python3 -m src.msa_distance clean-tree "\$enr_out"
+            rm -f _raw.nwk _raw.nwk.rooted
+        }
+
+        infer_pair "${nw10_phy}" rapid  "${id}.psa_nj_nw10.amp.nwk"     "${id}.psa_nj_nw10.enr.nwk"
+        infer_pair "${nw10_phy}" fastme "${id}.psa_fastme_nw10.amp.nwk" "${id}.psa_fastme_nw10.enr.nwk"
+        infer_pair "${sw10_phy}" rapid  "${id}.psa_nj_sw10.amp.nwk"     "${id}.psa_nj_sw10.enr.nwk"
+        infer_pair "${sw10_phy}" fastme "${id}.psa_fastme_sw10.amp.nwk" "${id}.psa_fastme_sw10.enr.nwk"
+        infer_pair "${sw20_phy}" rapid  "${id}.psa_nj_sw20.amp.nwk"     "${id}.psa_nj_sw20.enr.nwk"
+        infer_pair "${sw20_phy}" fastme "${id}.psa_fastme_sw20.amp.nwk" "${id}.psa_fastme_sw20.enr.nwk"
+        rm -f tips.txt
+        """
+}
+
+process compute_extra_psa_tcs {
+    label 'minimal'
+
+    input:
+        tuple val(id), val(eval_val), val(variant), val(method), path(amp_tree), path(enr_tree)
+        path lineage_file
+        path tcs_script
+
+    output:
+        path "${id}.${eval_val}.${variant}.${method}.extra.tcs.tsv", emit: tcs_row
+
+    script:
+        """
+        TCS_AMP=\$(python3 "${tcs_script}" "${amp_tree}" "${lineage_file}" 2>/dev/null | cut -f2 || echo "0.0")
+        TCS_ENR=\$(python3 "${tcs_script}" "${enr_tree}" "${lineage_file}" 2>/dev/null | cut -f2 || echo "0.0")
+        TCSR2_AMP=\$(python3 -m src.tcsr2 "${amp_tree}" "${lineage_file}" 2>/dev/null || echo "nan")
+        TCSR2_ENR=\$(python3 -m src.tcsr2 "${enr_tree}" "${lineage_file}" 2>/dev/null || echo "nan")
+        printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' "${id}" "${eval_val}" "${variant}" "${method}" "\${TCS_AMP}" "\${TCS_ENR}" "\${TCSR2_AMP}" "\${TCSR2_ENR}" \
+            > "${id}.${eval_val}.${variant}.${method}.extra.tcs.tsv"
+        """
+}
+
 workflow {
     def eval_list     = (params.evalues ?: '1e-100,1e-10,1e-3,1e-1,1e-0').toString().split(',').collect { it.trim() }.findAll { it }
     def keep_off_vars = ['maxa_on_keep_off', 'maxa_off_keep_off']
@@ -372,7 +491,13 @@ workflow {
             ori_infer_psa_trees.out.t3,
             ori_infer_psa_trees.out.t4,
             ori_infer_psa_trees.out.t5,
-            ori_infer_psa_trees.out.t6
+            ori_infer_psa_trees.out.t6,
+            ori_infer_psa_trees.out.t7,
+            ori_infer_psa_trees.out.t8,
+            ori_infer_psa_trees.out.t9,
+            ori_infer_psa_trees.out.t10,
+            ori_infer_psa_trees.out.t11,
+            ori_infer_psa_trees.out.t12
         )
         .set { all_ori_trees }
 
@@ -421,6 +546,43 @@ workflow {
         .collectFile(
             name: 'imp_tcs_summary.tsv',
             seed: "family_id\tevalue\tvariant\tmethod\ttcs_imp\ttcsr2_imp",
+            newLine: true,
+            sort: true,
+            storeDir: "${params.output_dir}/report"
+        )
+
+    // 3. Extra PSA (nw10, sw10, sw20) across all 5 E-values
+    channel
+        .fromList(eval_list)
+        .flatMap { ev ->
+            file("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
+                def id = f.getSimpleName().replaceFirst(/\.homologs$/, '')
+                tuple(id, ev, f)
+            }
+        }
+        .combine(ori_fa_ch, by: 0)
+        .map { id, ev, hom_fa, ori_fa -> tuple(id, ev, ori_fa, hom_fa) }
+        .set { extra_psa_inputs }
+
+    extra_psa_matrices(extra_psa_inputs)
+    extra_psa_infer_trees(extra_psa_matrices.out.phys, mad_script)
+
+    extra_psa_infer_trees.out.t1
+        .mix(
+            extra_psa_infer_trees.out.t2,
+            extra_psa_infer_trees.out.t3,
+            extra_psa_infer_trees.out.t4,
+            extra_psa_infer_trees.out.t5,
+            extra_psa_infer_trees.out.t6
+        )
+        .set { all_extra_psa_trees }
+
+    compute_extra_psa_tcs(all_extra_psa_trees, lineage_file, tcs_script)
+    compute_extra_psa_tcs.out.tcs_row
+        .map { f -> f.text.trim() }
+        .collectFile(
+            name: 'extra_psa_tcs_summary.tsv',
+            seed: "family_id\tevalue\tvariant\tmethod\ttcs_amp\ttcs_enr\ttcsr2_amp\ttcsr2_enr",
             newLine: true,
             sort: true,
             storeDir: "${params.output_dir}/report"

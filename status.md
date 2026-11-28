@@ -1,3 +1,30 @@
+最終更新: 2026-11-29 06:30
+
+## 📈 進捗状況
+- [x] 完了: `scripts/run_evalue_ori_imp.sh`（`ori_imp.nf`）に NW `-10/-1`（global）および Local alignment `-10/-1`, `-20/-2` の全 E-value 実験を同時実行するよう追加・検証 (完了日: 11/29)
+- [ ] 進行中: NIGSC スパコン上での `bsub < scripts/run_evalue_ori_imp.sh` 実行 (進捗率: 0% / 課題: スパコン上でのジョブ投入)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `run_evalue_ori_imp.sh` の実行時に、従来の `-11/-1` を `-10/-1` に変更した再実験（`psa_nw10`）と、`-10/-1`・`-20/-2` それぞれの Local alignment（`psa_sw10`, `psa_sw20`）も同時に計算・評価したい。
+- **[解決策]**:
+  1. `src/pwa_pipeline.py` に `--align-mode {global,local}` を追加（`local` 時にヒット無しペアは飽和距離 `5.0` として安全に処理）。
+  2. `configs/evalue_benchmark/ori_imp.nf` に `psa_nw10`（global `-10/-1`）、`psa_sw10`（local `-10/-1`）、`psa_sw20`（local `-20/-2`）の `ori` 計算と全 5 E-value（既存の `homologs/e_<eval>/` を再利用）の `amp`/`enr` 計算・`report/extra_psa_tcs_summary.tsv` 出力を追加。
+  3. `configs/evalue_benchmark/main.nf` の NW デフォルトも `-10.0 / -1.0` に更新。
+  4. `analysis/plot_evalue_benchmark.py` が `extra_psa_tcs_summary.tsv` を自動統合して作図できるよう対応。
+- **[パラメータ]**: `BLOSUM62`, `global/local` × `(-10/-1, -20/-2)`, `ver2` Poisson 距離, `RapidNJ` & `FastME (-m N -n -s)`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新コードを取得し、ジョブ投入:
+   `git pull origin main && bsub < scripts/run_evalue_ori_imp.sh`
+2. 完了後、ローカルへ以下の TSV をコピー:
+   - `results_evalue_bench/{eukaryota,bacteria}/report/ori_tcs_summary.tsv`
+   - `results_evalue_bench/{eukaryota,bacteria}/report/imp_tcs_summary.tsv`
+   - `results_evalue_bench/{eukaryota,bacteria}/report/extra_psa_tcs_summary.tsv`
+3. ローカルで作図スクリプトを実行:
+   `micromamba run -n pwa_enc python3 analysis/plot_evalue_benchmark.py`
+
+---
+
 最終更新: 2026-11-29 06:15
 
 ## 📈 進捗状況

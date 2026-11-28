@@ -316,7 +316,7 @@ process compute_nw_poisson_matrix {
         else
             cp "${ori_fa}" _amp.fa
         fi
-        python3 -m src.pwa_pipeline matrix _amp.fa "${id}.nw_poisson.phy" --method ver2 -t ${threads}
+        python3 -m src.pwa_pipeline matrix _amp.fa "${id}.nw_poisson.phy" --method ver2 -t ${threads} --gap-open -10.0 --gap-extend -1.0
         """
 }
 
