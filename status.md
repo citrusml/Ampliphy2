@@ -1,3 +1,29 @@
+最終更新: 2026-11-29 06:15
+
+## 📈 進捗状況
+- [x] 完了: E-value ベンチマーク用 `ori`/`imp` 計算パイプライン (`scripts/run_evalue_ori_imp.sh`, `configs/evalue_benchmark/ori_imp.nf`) および $\Delta_{M+T}$, $\Delta_M$, $\widetilde{\Delta}_T$ エラーバープロットスクリプト (`analysis/plot_evalue_benchmark.py`) の実装・検証 (完了日: 11/29)
+- [ ] 進行中: NIGSC スパコン上での `run_evalue_ori_imp.sh` 実行とローカルでの作図 (進捗率: 0% / 課題: `ori`/`imp` スコアの算出待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `results_evalue_bench/<taxon>/tcs_summary.tsv` には `amp` と `enr` のスコアのみがあり、`ori` と `imp` のスコアが無いため $\Delta_{M+T}, \Delta_M, \widetilde{\Delta}_T$ を算出できない。
+- **[解決策]**:
+  1. **スパコン側 `ori` & `imp` 計算 (`configs/evalue_benchmark/ori_imp.nf`, `scripts/run_evalue_ori_imp.sh`)**:
+     - `msa_ori/` と `input_fasta/` から全 10 手法の `ori` 木と `ori_tcs_summary.tsv` を算出。
+     - `keep_off` バリアント（`maxa_on_keep_off`, `maxa_off_keep_off`）のみ `e_<eval>/<variant>/msa/` から `imp` 木と `imp_tcs_summary.tsv` を算出（`keep_on` と PSA は仕様上 `imp == ori` として扱う）。
+  2. **ローカル作図 (`analysis/plot_evalue_benchmark.py`)**:
+     - `TCS` と `TCSr2` の両方について比（$\Delta_{M+T} = \text{enr}/\text{ori}$, $\Delta_M = \text{imp}/\text{ori}$, $\widetilde{\Delta}_T = \text{enr}/\text{imp}$）を算出。
+     - 横軸を E-value (`1e-100`〜`1e-0`)、縦軸を改善度（Mean ± SEM + BH補正済み Wilcoxon 検定 `p<0.01` で三角マーカー）とした 1×3 エラーバープロット（300 DPI PNG & PDF）を生成。
+- **[パラメータ]**: `Mean ± SEM`, `BH-adjusted Wilcoxon vs 1.0 (alpha=0.01)`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新コードを取得し、`ori` と `imp` の計算ジョブを投入:
+   `git pull origin main && bsub < scripts/run_evalue_ori_imp.sh`
+2. 生成された `results_evalue_bench/{eukaryota,bacteria}/report/{ori,imp}_tcs_summary.tsv` をローカルの `results_evalue_bench/{eukaryota,bacteria}/` へコピー。
+3. ローカルで作図スクリプトを実行:
+   `micromamba run -n pwa_enc python3 analysis/plot_evalue_benchmark.py`
+
+---
+
 最終更新: 2026-11-27 19:30
 
 ## 📈 進捗状況
