@@ -1,3 +1,29 @@
+最終更新: 2026-11-30 10:02
+
+## 📈 進捗状況
+- [x] 完了: `de novo` 実験を独立した LSF ジョブ (`scripts/run_evalue_denovo.sh`, `configs/evalue_benchmark/denovo.nf`) へ分離 (完了日: 11/30)
+- [ ] 進行中: NIGSC スパコン上での `run_evalue_ori_imp.sh` および `run_evalue_denovo.sh` 並列投入 (進捗率: 0% / 課題: スパコン上でのジョブ投入)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `de novo`（2,000 本の MAFFT 再構築 + IQ-TREE + 各種系統樹 + `imp`）は計算時間が長いため、`ori`/`keep_off imp`/`extra PSA` と同じジョブにすると全体完了まで時間がかかる。
+- **[解決策]**:
+  1. `scripts/run_evalue_ori_imp.sh`（`ori_imp.nf`）は `ori` + `keep_off imp` + `extra PSA (nw10, sw10, sw20)` のみを担当。
+  2. 新設した `scripts/run_evalue_denovo.sh`（`denovo.nf`）は `de novo`（`denovo_maxa_on` / `denovo_maxa_off`）の `amp`・`enr`・`imp` を独立して担当（`work_denovo/`, `launch_denovo/`, `report/denovo_tcs_summary.tsv`, `report/denovo_imp_tcs_summary.tsv` を分離し、両ジョブの同時投入に対応）。
+  3. `analysis/plot_evalue_benchmark.py` で `denovo_imp_tcs_summary.tsv` も自動統合するよう対応。
+- **[パラメータ]**: `work_ori_imp` と `work_denovo` の完全分離
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新コードを取得し、2 つのジョブを同時に投入:
+   `git pull origin main`
+   `bsub < scripts/run_evalue_ori_imp.sh`
+   `bsub < scripts/run_evalue_denovo.sh`
+2. 完了後、ローカルの `results_evalue_bench/<taxon>/` へ以下 5 ファイルをコピー:
+   - `ori_tcs_summary.tsv`, `imp_tcs_summary.tsv`, `extra_psa_tcs_summary.tsv`, `denovo_tcs_summary.tsv`, `denovo_imp_tcs_summary.tsv`
+3. ローカルで作図スクリプトを実行:
+   `micromamba run -n pwa_enc python3 analysis/plot_evalue_benchmark.py`
+
+---
+
 最終更新: 2026-11-29 06:47
 
 ## 📈 進捗状況

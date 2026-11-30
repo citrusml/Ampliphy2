@@ -223,8 +223,14 @@ def load_and_compute_deltas(taxon_dir: Path) -> pd.DataFrame:
     df_ori = pd.read_csv(ori_tsv, sep="\t")
     df = df.merge(df_ori, on=["family_id", "method"], how="left")
 
-    if imp_tsv is not None:
-        df_imp = pd.read_csv(imp_tsv, sep="\t")
+    imp_frames: List[pd.DataFrame] = []
+    for imp_name in ["imp_tcs_summary.tsv", "denovo_imp_tcs_summary.tsv"]:
+        p = find_tsv(taxon_dir, imp_name)
+        if p is not None:
+            imp_frames.append(pd.read_csv(p, sep="\t"))
+
+    if imp_frames:
+        df_imp = pd.concat(imp_frames, ignore_index=True)
         df_imp["evalue_str"] = df_imp["evalue"].apply(normalize_evalue_str)
         df = df.merge(
             df_imp[["family_id", "evalue_str", "variant", "method", "tcs_imp", "tcsr2_imp"]],

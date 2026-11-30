@@ -92,14 +92,12 @@ run_taxon() {
         --gs2_bin "$GS2_BIN" \
         --mad_script "$MAD_PY" \
         --tcs_script "$TCS_PY" \
-        --maxalign_script "$MAXALIGN_PL" \
         -resume > "$nxf_log" 2>&1
 
     echo "完了: $taxon"
     echo "  -> ori レポート:       $output_dir/report/ori_tcs_summary.tsv"
     echo "  -> imp レポート:       $output_dir/report/imp_tcs_summary.tsv"
     echo "  -> extra PSA レポート: $output_dir/report/extra_psa_tcs_summary.tsv"
-    echo "  -> de novo レポート:   $output_dir/report/denovo_tcs_summary.tsv"
 }
 
 if [ "${#TARGET_TAXA[@]}" -gt 1 ]; then
