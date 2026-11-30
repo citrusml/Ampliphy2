@@ -225,7 +225,7 @@ process build_imp_msa_and_matrix {
     publishDir { "${params.output_dir}/e_${eval_val}/${variant}/msa_imp" }, mode: 'copy', pattern: '*.imp.fa'
 
     input:
-        tuple val(id), val(eval_val), val(variant), path(amp_msa), path(ori_fa)
+        tuple val(id), val(eval_val), val(variant), path(amp_msa, stageAs: 'amp.fa'), path(ori_fa, stageAs: 'ori.fa')
 
     output:
         tuple val(id), val(eval_val), val(variant), path("${id}.imp.fa"), path("${id}.imp.poisson.phy"), emit: imp_data
@@ -517,7 +517,7 @@ workflow {
         .fromList(eval_list)
         .combine(channel.fromList(keep_off_vars))
         .flatMap { ev, vr ->
-            file("${params.output_dir}/e_${ev}/${vr}/msa/*.fa").collect { f ->
+            files("${params.output_dir}/e_${ev}/${vr}/msa/*.fa").collect { f ->
                 def id = f.getSimpleName()
                 tuple(id, ev, vr, f)
             }
@@ -555,7 +555,7 @@ workflow {
     channel
         .fromList(eval_list)
         .flatMap { ev ->
-            file("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
+            files("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
                 def id = f.getSimpleName().replaceFirst(/\.homologs$/, '')
                 tuple(id, ev, f)
             }

@@ -1,3 +1,25 @@
+最終更新: 2026-11-30 10:06
+
+## 📈 進捗状況
+- [x] 完了: `build_imp_msa_and_matrix` の入力ファイル名衝突（`stageAs` 追加）および `files()` 警告の修正 (完了日: 11/30)
+- [ ] 進行中: NIGSC スパコン上での `git pull` と再投入 (進捗率: 0% / 課題: スパコン上でのジョブ投入)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `build_imp_msa_and_matrix` で `amp_msa` (`.../msa/<id>.fa`) と `ori_fa` (`input_fasta/<id>.fa`) のファイル名が同一だったため、Nextflow ステージング時に `input file name collision` エラーが発生。また `file()` にグロブを渡した警告が出ていた。
+- **[解決策]**:
+  - `ori_imp.nf` の `build_imp_msa_and_matrix` で `path(amp_msa, stageAs: 'amp.fa'), path(ori_fa, stageAs: 'ori.fa')` を指定して衝突を完全解消。
+  - `ori_imp.nf` と `denovo.nf` のグロブ呼び出しを `file()` から `files()` に変更。
+- **[パラメータ]**: `stageAs: 'amp.fa'`, `stageAs: 'ori.fa'`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新修正を取得:
+   `git pull origin main`
+2. 再投入:
+   `bsub < scripts/run_evalue_ori_imp.sh`
+   `bsub < scripts/run_evalue_denovo.sh`
+
+---
+
 最終更新: 2026-11-30 10:02
 
 ## 📈 進捗状況

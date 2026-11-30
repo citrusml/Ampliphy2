@@ -379,7 +379,7 @@ workflow {
     channel
         .fromList(eval_list)
         .flatMap { ev ->
-            file("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
+            files("${params.output_dir}/homologs/e_${ev}/*.homologs.fa").collect { f ->
                 def id = f.getSimpleName().replaceFirst(/\.homologs$/, '')
                 tuple(id, ev, f)
             }
