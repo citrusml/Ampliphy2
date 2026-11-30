@@ -1,3 +1,23 @@
+最終更新: 2026-11-30 22:50
+
+## 📈 進捗状況
+- [x] 完了: IQ-TREE 2 ModelFinder (`-m MFP`) 用スクリプト (`scripts/run_evalue_mfp.sh`, `configs/evalue_benchmark/mfp.nf`) の作成・構文確認 (完了日: 11/30)
+- [ ] 進行中: NIGSC スパコン上での投入準備 (進捗率: 0% / 課題: `msa_ori/`, `msa/`, `msa_imp/` 完了後の実行)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `JTT+I+G4` 固定ではなく、IQ-TREE 2 の ModelFinder (`-m MFP`) による置換モデル自動選択を行った場合の結果を、主要 3 条件（`maxa_off_keep_on`, `denovo_maxa_on`, `denovo_maxa_off`）について取得したい。
+- **[解決策]**:
+  - `configs/evalue_benchmark/mfp.nf` および `scripts/run_evalue_mfp.sh` を作成。
+  - 既存の `msa_ori/`, `e_<eval>/<variant>/msa/`, `e_<eval>/<variant>/msa_imp/` を再利用し、`iqtree -m MFP -B 1000 -keep-ident` で `ori`・`amp`・`enr`・`imp` を推定。
+  - 選択された最適モデル（`Best-fit model according to BIC:`）も `best_model` 列として `report/mfp_{ori,tcs,imp}_summary.tsv` に記録。
+- **[パラメータ]**: `-m MFP -B 1000 -keep-ident`, 対象3条件: `maxa_off_keep_on`, `denovo_maxa_on`, `denovo_maxa_off`
+
+## 🚀 次に行うこと (Next Actions)
+1. `run_evalue_denovo.sh` 完了後、スパコン上で最新コードを取得し投入:
+   `git pull origin main && bsub < scripts/run_evalue_mfp.sh`
+
+---
+
 最終更新: 2026-11-30 10:06
 
 ## 📈 進捗状況
