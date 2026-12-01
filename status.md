@@ -1,3 +1,19 @@
+最終更新: 2026-12-02 03:08
+
+## 📈 進捗状況
+- [x] 完了: AmpliPhy 論文スタイル（2×3 パネル `a`〜`f`・キャップなしエラーバー・$10^{-100}$〜$10^0$ 軸）の改善度グラフおよび `ori` 比較グラフ (`analysis/plot_paper_style.py`) の作成・出力 (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: AmpliPhy 論文図と同じスタイル（ライトグレー背景グリッド、枠線なし、キャップなしエラーバー、$10^{-100}$〜$10^0$ の指数表記、`Eukaryota HOGs` / `Bacteria HOGs` 行ラベル）で改善度と `ori` 比較図を作成したい。
+- **[解決策]**: `analysis/plot_paper_style.py` を実装し、`results_evalue_bench/plots/paper_style/` に 2×3 改善度図（`combined_rep`, 各バリアント, `psa_all`）と 1×2 `ori` 比較図（TCS / TCSr2、各 300 DPI PNG & PDF）を出力。
+- **[パラメータ]**: `capsize=0`, `10^{-100}`..`10^0`, 300 DPI PNG & PDF
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン側 `run_evalue_denovo.sh` 完了後に `denovo_*.tsv` をコピーして `plot_paper_style.py` を再実行。
+
+---
+
 最終更新: 2026-12-02 02:58
 
 ## 📈 進捗状況

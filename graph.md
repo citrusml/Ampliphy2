@@ -123,3 +123,23 @@
   - [bacteria_tcsr2_by_method_maxa_off_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_off_keep_off.png)
   - [bacteria_tcsr2_by_method_maxa_on_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_on_keep_off.png)
   - （TCS 版も同様に `results_evalue_bench/plots/bacteria_tcs_by_method_*.png` に出力済み）
+
+---
+
+## 7. 論文スタイル統合図 (`results_evalue_bench/plots/paper_style/`)
+
+ご提示いただいた論文図の体裁（ライトグレー格子、キャップなしエラーバー、$10^{-100}$〜$10^0$ 横軸、2×3 パネル `a`〜`f`）で作成した統合グラフです。
+
+- **改善度 2×3 統合図（上段: Eukaryota HOGs / 下段: Bacteria HOGs、列: $\Delta_{M+T}, \Delta_M, \widetilde{\Delta}_T$）**:
+  - 主要手法まとめ (`MSA` + `PSA`):
+    - [paper_2x3_tcsr2_combined_rep.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcsr2_combined_rep.png)
+    - [paper_2x3_tcs_combined_rep.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcs_combined_rep.png)
+  - MSA バリアント別（`maxa_off_keep_on`, `maxa_on_keep_on`, `maxa_off_keep_off`, `maxa_on_keep_off`）:
+    - [paper_2x3_tcsr2_maxa_off_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcsr2_maxa_off_keep_on.png)
+    - [paper_2x3_tcs_maxa_off_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcs_maxa_off_keep_on.png)
+  - PSA 全手法まとめ:
+    - [paper_2x3_tcsr2_psa_all.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcsr2_psa_all.png)
+    - [paper_2x3_tcs_psa_all.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_2x3_tcs_psa_all.png)
+- **`ori` 木比較（`MSA+ML = 1.0` 基準、1×2 パネル `a`, `b`）**:
+  - [paper_ori_comparison_tcsr2.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_ori_comparison_tcsr2.png)
+  - [paper_ori_comparison_tcs.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_ori_comparison_tcs.png)
