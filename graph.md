@@ -67,3 +67,59 @@
   - 横軸: E-value (`1e-100`, `1e-10`, `1e-3`, `1e-1`, `1e-0`)
   - 縦軸: 各改善度（**Mean ± SEM**）、基準線 $y = 1.0$
   - 有意差マーカー: BH 補正済み両側 Wilcoxon 符号付順位検定（対 `1.0`）で $p_{\mathrm{BH}} < 0.01$ の点を黒縁三角（$\blacktriangle$）で表示（300 DPI PNG & PDF）
+
+---
+
+## 6. 実験結果サマリー (`de novo` を除く完了分)
+
+> [!NOTE]
+> `addfragments` 4バリアント、PSA 全手法、およびそれらの `ori` / `imp`（全100 HOG）の集計結果です（`de novo` はスパコン実行完了後に合流予定）。
+
+### 6.1 `ori` 木の比較 (`msa_ml = 1.0` 基準)
+
+- **Eukaryota (`TCS` / `TCSr2`)**:
+  - `msa_ml` を `1.000` とした場合、距離法（`fastme_poisson`: `1.078 / 1.020`, `msa_nj`: `1.072 / 1.018`, `psa_nj_nw10`: `1.069 / 1.012`, `psa_fastme_sss_linear`: `1.076 / 1.012`）は平均的に `msa_ml` を上回る傾向を示しました。
+  - 一方、`gs_poisson` は `0.893`（`p_BH = 5.89e-8`） / `0.976`（`p_BH = 5.04e-6`）と有意に `msa_ml` より低いスコアとなりました。
+- **Bacteria (`TCS` / `TCSr2`)**:
+  - `msa_ml` に対し `msa_nj` (`1.017 / 1.012`), `fastme_poisson` (`1.013 / 1.002`), `psa_fastme_sss_linear` (`1.043 / 1.015`) はほぼ同等〜やや高めでした。
+  - 一方、`psa_nj_sw20` (`0.935 / 0.926`, TCSr2 `p_BH = 8.07e-3`) および `psa_fastme_sw20` (`0.940 / 0.928`, TCSr2 `p_BH = 8.07e-3`) は `ori` で有意に低い値を示しました。
+
+#### 生成グラフ (`ori` 相対比較)
+- [ori_relative_to_msa_ml_tcs.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ori_relative_to_msa_ml_tcs.png)
+- [ori_relative_to_msa_ml_tcsr2.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ori_relative_to_msa_ml_tcsr2.png)
+
+---
+
+### 6.2 改善度 $\Delta_{M+T}$ / $\widetilde{\Delta}_T$（代表条件 `maxa_off_keep_on`）
+
+| 手法 | Eukaryota TCSr2 $\Delta_{M+T}$ (`1e-100` → `1e-3` → `1e-0`) | Bacteria TCSr2 $\Delta_{M+T}$ (`1e-100` → `1e-3` → `1e-0`) |
+| :--- | :---: | :---: |
+| **`msa_ml`** | `1.0058` → **`1.0286`** → `1.0184` | `1.0045` → **`1.0421`** → `1.0244` |
+| **`fastme_poisson`** | `0.9814` → `0.8763` → `0.8637` | `1.0613` → `0.9522` → `0.9856` |
+| **`msa_nj`** | `0.9994` → `0.9560` → `0.9386` | `1.0483` → `0.9666` → `1.0151` |
+| **`gs_poisson`** | `0.9946` → `0.9869` → `0.9897` | `0.9759` → `1.0225` → `0.9399` |
+| **`psa_fastme_nw10`** | `0.9825` → `0.9478` → `0.9547` | `1.0759` → `1.0135` → `1.0393` |
+| **`psa_nj_nw10`** | `0.9913` → `0.9696` → `0.9583` | `1.0734` → `1.0154` → `1.0385` |
+| **`psa_fastme_sw10`** | `0.9958` → `0.9667` → `0.9731` | `1.0163` → `1.0295` → `1.0341` |
+| **`psa_nj_sw10`** | `0.9950` → `0.9740` → `0.9792` | `1.0022` → `0.9940` → `1.0013` |
+| **`psa_fastme_sss_linear`** | `0.9893` → `0.9886` → `0.9857` | `1.0250` → `0.9917` → `0.9931` |
+| **`psa_nj_sss_linear`** | `0.9882` → `0.9690` → `0.9699` | `1.0330` → `1.0032` → `1.0148` |
+
+#### 主な傾向
+1. **`msa_ml` の安定した改善**: `eukaryota`・`bacteria` ともにホモログ追加によって安定して $\Delta_{M+T} > 1.0$ を達成し、特に `1e-10`〜`1e-1`（標準 `1e-3` 付近）でピーク（TCSr2: `1.029〜1.042`、TCS: `1.083〜1.097`）を示しました。
+2. **`eukaryota` における距離法・NJ の低下**: `eukaryota` では `msa_ml` 以外の多くの手法で E-value を緩めるほど $\Delta_{M+T} < 1.0$ へ低下する傾向が見られ、特に `fastme_poisson`（NNI+SPR）は `0.86〜0.88` 程度まで低下しました。
+3. **`bacteria` における PSA の改善**: `bacteria` では `psa_fastme_nw10`（`1e-10` で `1.091`）や `psa_nj_nw10`（`1e-100` で `1.073`）、`psa_fastme_sw10`（`1e-1` で `1.070`）など、厳しい〜中程度の E-value で $\Delta_{M+T} > 1.0$ の改善が見られました。
+
+#### 生成グラフ一覧（手法別 $\Delta_{M+T}$ / $\widetilde{\Delta}_T$）
+- **Eukaryota**:
+  - [eukaryota_tcsr2_by_method_maxa_off_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/eukaryota_tcsr2_by_method_maxa_off_keep_on.png)
+  - [eukaryota_tcsr2_by_method_maxa_on_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/eukaryota_tcsr2_by_method_maxa_on_keep_on.png)
+  - [eukaryota_tcsr2_by_method_maxa_off_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/eukaryota_tcsr2_by_method_maxa_off_keep_off.png)
+  - [eukaryota_tcsr2_by_method_maxa_on_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/eukaryota_tcsr2_by_method_maxa_on_keep_off.png)
+  - （TCS 版も同様に `results_evalue_bench/plots/eukaryota_tcs_by_method_*.png` に出力済み）
+- **Bacteria**:
+  - [bacteria_tcsr2_by_method_maxa_off_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_off_keep_on.png)
+  - [bacteria_tcsr2_by_method_maxa_on_keep_on.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_on_keep_on.png)
+  - [bacteria_tcsr2_by_method_maxa_off_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_off_keep_off.png)
+  - [bacteria_tcsr2_by_method_maxa_on_keep_off.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/bacteria_tcsr2_by_method_maxa_on_keep_off.png)
+  - （TCS 版も同様に `results_evalue_bench/plots/bacteria_tcs_by_method_*.png` に出力済み）

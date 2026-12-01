@@ -1,3 +1,21 @@
+最終更新: 2026-12-02 02:58
+
+## 📈 進捗状況
+- [x] 完了: `eukaryota` / `bacteria` の手法別 $\Delta_{M+T}$ / $\widetilde{\Delta}_T$ エラーバープロット・`ori` 相対比較プロット（`msa_ml = 1.0`）の作成、および `graph.md` への結果サマリー追記 (完了日: 12/02)
+- [ ] 進行中: `de novo`（`denovo_tcs_summary.tsv`, `denovo_imp_tcs_summary.tsv`）完了後の再集計 (進捗率: 85% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `results_evalue_bench` に集まった `addfragments` + `PSA` 全手法 + `ori` / `imp` データから、手法を横軸にした $\Delta_{M+T}$ / $\widetilde{\Delta}_T$ グラフと `msa_ml = 1.0` 基準の `ori` 相対比較グラフを作成し、`graph.md` にまとめたい。
+- **[解決策]**:
+  - `analysis/plot_method_and_ori_comparison.py` を新規作成し、`results_evalue_bench/plots/` 配下に 1×3 E-value グラフ・手法別 $\Delta_{M+T}/\widetilde{\Delta}_T$ グラフ・`ori` 相対比較グラフ（計 46 図、PNG 300 DPI & PDF）を出力。
+  - `graph.md` に `ori` 相対値・`TCSr2` $\Delta_{M+T}$ 数値表・傾向まとめを追記。
+- **[パラメータ]**: `Mean ± SEM`, `BH-adjusted Wilcoxon vs 1.0 (alpha=0.01)`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン側 `run_evalue_denovo.sh` 完了後、`denovo_tcs_summary.tsv` と `denovo_imp_tcs_summary.tsv` をローカルへコピーして `plot_evalue_benchmark.py` / `plot_method_and_ori_comparison.py` を再実行。
+
+---
+
 最終更新: 2026-12-02 01:45
 
 ## 📈 進捗状況
