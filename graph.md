@@ -143,3 +143,19 @@
 - **`ori` 木比較（`MSA+ML = 1.0` 基準、1×2 パネル `a`, `b`）**:
   - [paper_ori_comparison_tcsr2.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_ori_comparison_tcsr2.png)
   - [paper_ori_comparison_tcs.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/paper_style/paper_ori_comparison_tcs.png)
+
+---
+
+## 8. Within-HOG Mean Rank 図 (`results_evalue_bench/plots/ranks/`)
+
+各 HOG 内での順位（`1.0 = Best`）の `Mean ± SD` と背後散布点（`(Best)` バッジ付き）を 1×2 パネル（`Eukaryota (50 taxa, N=100)`, `Bacteria (50 taxa, N=100)`）で作成した図です。
+
+- **Original Tree (`ori`)**:
+  - 7手法まとめ: [rank_ori_tcsr2_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_ori_tcsr2_7methods.png) / [rank_ori_tcs_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_ori_tcs_7methods.png)
+  - 全14手法: [rank_ori_tcsr2_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_ori_tcsr2_14methods.png) / [rank_ori_tcs_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_ori_tcs_14methods.png)
+- **Enriched Tree (`enr`, `E = 1e-3`, `maxa_off_keep_on`)**:
+  - 7手法まとめ: [rank_enr_tcsr2_e1e-3_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_enr_tcsr2_e1e-3_7methods.png) / [rank_enr_tcs_e1e-3_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_enr_tcs_e1e-3_7methods.png)
+  - 全14手法: [rank_enr_tcsr2_e1e-3_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_enr_tcsr2_e1e-3_14methods.png) / [rank_enr_tcs_e1e-3_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_enr_tcs_e1e-3_14methods.png)
+- **Improvement ($\Delta_{M+T}$, `E = 1e-3`, `maxa_off_keep_on`)**:
+  - 7手法まとめ: [rank_delta_mt_tcsr2_e1e-3_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_delta_mt_tcsr2_e1e-3_7methods.png) / [rank_delta_mt_tcs_e1e-3_7methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_delta_mt_tcs_e1e-3_7methods.png)
+  - 全14手法: [rank_delta_mt_tcsr2_e1e-3_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_delta_mt_tcsr2_e1e-3_14methods.png) / [rank_delta_mt_tcs_e1e-3_14methods.png](file:///Users/aibarakazuki/Ampliphy2/results_evalue_bench/plots/ranks/rank_delta_mt_tcs_e1e-3_14methods.png)

@@ -1,3 +1,19 @@
+最終更新: 2026-12-02 03:15
+
+## 📈 進捗状況
+- [x] 完了: Within-HOG Mean Rank 図（`ori`, `enr`, $\Delta_{M+T}$ × 7手法/14手法 × TCS/TCSr2、計12図 PNG 300 DPI & PDF）の実装・生成 (`analysis/plot_within_hog_ranks.py`) (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `RealData_Comparison` 形式の Within-HOG Mean Rank（Mean ± SD + 背後ジッター散布点 + `(Best)` 紫バッジ + 金枠マーカー）を今回の `ori`・`enr`・$\Delta_{M+T}$ 結果で作成したい。
+- **[解決策]**: `analysis/plot_within_hog_ranks.py` を作成し、`results_evalue_bench/plots/ranks/` に 7手法版と全14手法版の両方を出力。`graph.md` へリンクを追記。
+- **[パラメータ]**: `Mean ± SD`, `Within-HOG Rank (1.0=Best)`, 300 DPI PNG & PDF
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン側 `run_evalue_denovo.sh` 完了後に `denovo_*.tsv` をコピーして各種作図スクリプトを再実行。
+
+---
+
 最終更新: 2026-12-02 03:08
 
 ## 📈 進捗状況
