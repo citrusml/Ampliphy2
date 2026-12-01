@@ -1,3 +1,24 @@
+最終更新: 2026-12-02 01:45
+
+## 📈 進捗状況
+- [x] 完了: `compute_denovo_tcs` の `TERM_RUNLIMIT` 対策（`minimal` `time = 4.h`, `short` `time = 6.h`, 全プロセス共通 `errorStrategy = 'retry'`, `maxRetries = 3`） (完了日: 12/02)
+- [ ] 進行中: NIGSC スパコン上での `git pull` と `-resume` 再開 (進捗率: 0% / 課題: スパコン上でのジョブ再開)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `compute_denovo_tcs`（`label 'minimal'`, `time = 1.h`）が `CPU time = 0.12 sec` のまま `Run time = 4067 sec` に達し、LSF の `TERM_RUNLIMIT`（1時間制限）で強制終了された。また、`minimal` ラベルに `errorStrategy = 'retry'` が無かったため即座にジョブ全体が停止した。
+- **[解決策]**:
+  - `configs/cluster_dynamic_evalue.config` の `minimal` の `time` を `4.h`、`short` を `6.h` に延長。
+  - `process` 全体に `errorStrategy = 'retry'` と `maxRetries = 3` を設定し、Lustre I/O 遅延等による一時的なタイムアウト時に自動リトライするよう改善。
+- **[パラメータ]**: `minimal.time = 4.h`, `short.time = 6.h`, `maxRetries = 3`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で最新修正を取得:
+   `git pull origin main`
+2. `-resume` で再開（完了済み 3,200+ タスクはキャッシュから即座にスキップされます）:
+   `bsub < scripts/run_evalue_denovo.sh`
+
+---
+
 最終更新: 2026-11-30 22:50
 
 ## 📈 進捗状況
