@@ -1,3 +1,35 @@
+最終更新: 2026-12-02 13:10
+
+## 📈 進捗状況
+- [x] 完了: SSS 0.2刻みおよび配列長別の TCSr2 エラーバープロット作成 (`analysis/plot_sss_and_length_bins.py`) (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: Eukaryota / Bacteria について、`mean_sss` 0.2刻みおよび配列長（aa）別の TCSr2 エラーバープロットを `Global Poisson 10/1` (`psa_nj_nw10`)、`SSS linear` (`psa_nj_sss_linear`)、`MSA+NJ` (`msa_nj`) の3手法のみで比較し、各 SSS ビンに MSA ギャップ率と vs `MSA+ML` 勝率を注記したい。
+- **[解決策]**: `analysis/plot_sss_and_length_bins.py` を作成。`ori_tcs_summary.tsv` の `family_id` が Eukaryota (`HOG_E...`) と Bacteria (`E...`) で接頭辞が異なるため、`HOG_` を除去した ID で `dataset_tcsr_summary_with_sss_psa.csv` の `mean_sss` と突合。MSA ギャップ率は `/Users/aibarakazuki/ampliphy_tcsr/results_max/{eukaryota,bacteria}/msa/*.msa.fa` から直接算出し、配列長は `input_fasta/{eukaryota,bacteria}/*.fa` の HOG 内平均長（`<200`, `200–350`, `350–500`, `≥500` aa）でビン分割して `results_evalue_bench/plots/` へ出力した。
+- **[パラメータ]**: `SSS bins: [0.0,0.2), [0.2,0.4), [0.4,0.6), [0.6,0.8), [0.8,1.0]`, `Length bins (aa): <200, 200-350, 350-500, >=500`, `Mean ± SEM`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. 作成した `results_evalue_bench/plots/sss_binned_tcsr2_3methods.png` および `seqlen_binned_tcsr2_3methods.png` を確認し、考察・発表資料へ反映する
+2. 必要に応じて Bacteria の GTDB R232 版 `ori` 結果でも同様の層別解析を行うか検討する
+
+---
+最終更新: 2026-12-02 10:46
+
+## 📈 進捗状況
+- [x] 完了: Bacteria `enr` 木（全5水準 E-value × 14手法）の GTDB R232 ベース TCSr2 順位・生スコア・$\Delta_{M+T}$ プロット作成 (`analysis/plot_gtdb_enr_bacteria.py`) (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: Bacteria の `enr` 木（`gtdb_enr_tcs_summary.tsv`, 全5水準 E-value × 16手法 × 100 HOG）について、GTDB ベースの順位・生スコア・$\Delta_{M+T}$ プロットを作成したい。
+- **[解決策]**: `analysis/plot_gtdb_enr_bacteria.py` を作成し、`results_evalue_bench/plots/gtdb/` に `E=1e-3` の 7手法/14手法の順位・生スコア図（単体 & NCBI vs GTDB 比較）と、5水準 E-value の $\Delta_{M+T}$ 図を出力。
+- **[パラメータ]**: `E=1e-3 (maxa_off_keep_on)`, `GTDB R232 (N=100)`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. `ori`（`MSA+RapidNJ` 優位）から `enr`（`MSA+ML` 1位、`5.61`）への逆転結果を考察・発表資料へ反映する
+2. 必要に応じて `analysis/plot_gtdb_enr_bacteria.py` を `git push` する
+
+---
 最終更新: 2026-12-02 09:26
 
 ## 📈 進捗状況
