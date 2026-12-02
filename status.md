@@ -1,3 +1,19 @@
+最終更新: 2026-12-02 08:07
+
+## 📈 進捗状況
+- [x] 完了: `results_ml_est`（IQ-TREE 2 ModelFinder 推定）を追加した TCSr2 生スコア・順位エラーバープロット作成 (`analysis/plot_ori_with_ml_est.py`) (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `results_ml_est/trees/msa_ml/` に追加されたモデル推定版 (`msa_ml_est`) のオリジナル木を既存の `ori_tcs_summary.tsv` に統合し、TCSr2 の生スコアおよび Within-HOG 順位のエラーバープロットを作成したい。
+- **[解決策]**: `analysis/plot_ori_with_ml_est.py` を新規作成し、`ampliphy-analysis/dataset/{euk,bac}_taxa.tsv` と `src.tcsr2.compute_tree_tcsr2` で `msa_ml_est` の TCSr2 を算出・統合して、`results_evalue_bench/plots/ml_est/` に 8手法版・15手法版の生スコア（Mean ± SEM）と順位（Mean ± SD + 散布点）を 300 DPI PNG / PDF で出力。
+- **[パラメータ]**: `N=100` HOGs (`eukaryota`, `bacteria`), 生スコア `Mean ± SEM`, 順位 `Mean ± SD`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. 必要に応じて `results_ml_est` の残りデータセット（`act`, `amn`）や `enr` 版との比較図を追加する
+2. 論文・発表資料用に `results_evalue_bench/plots/ml_est/` の図を確認する
+
+---
 最終更新: 2026-12-02 03:15
 
 ## 📈 進捗状況
