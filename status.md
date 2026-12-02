@@ -1,3 +1,19 @@
+最終更新: 2026-12-02 09:26
+
+## 📈 進捗状況
+- [x] 完了: Bacteria GTDB R232 ベース TCSr2 算出・比較プロット作成（8手法/15手法、NCBI vs GTDB 比較含む、`analysis/plot_gtdb_bacteria.py`） (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: Bacteria（50種・100 HOG）のオリジナル系統樹（`ori`）について、NCBI 分類ではなく GTDB 系統で TCSr2 を再評価し、Within-HOG Mean Rank および生スコアのプロットを作成したい。
+- **[解決策]**: `analysis/fetch_gtdb_bac_lineage.py` で RefSeq (`GCF_`) 優先のアセンブリ番号経由で GTDB R232 系統（50/50種）を取得し、`taxonomy/gtdb_bac_taxa.tsv` を生成。スパコンで `scripts/run_gtdb_ori_tcsr2.sh` を実行して `results_evalue_bench/gtdb_ori_tcs_summary.tsv` を取得後、`analysis/plot_gtdb_bacteria.py` で `msa_ml_est` を統合して `results_evalue_bench/plots/gtdb/` へ出力。
+- **[パラメータ]**: `GTDB R232 (50 taxa, N=100)`, `Mean ± SD`（順位） / `Mean ± SEM`（生スコア）, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. `results_evalue_bench/plots/gtdb/` の図（特に `rank_ori_tcsr2_ncbi_vs_gtdb_bacteria_15methods.png`）を考察・発表資料へ反映する
+2. 必要に応じて `enr` 木についても GTDB 版 TCSr2 評価を検討する
+
+---
 最終更新: 2026-12-02 08:07
 
 ## 📈 進捗状況
