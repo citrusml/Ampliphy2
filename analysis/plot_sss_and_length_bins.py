@@ -1,21 +1,23 @@
 """Plot SSS-binned and sequence-length-binned TCSr2 error bar comparisons.
 
 Generates two publication-quality 1x2 (Eukaryota, Bacteria) figures comparing
-three tree-inference methods:
+four tree-inference methods:
+  - MSA+ML (`msa_ml`)
   - Global Poisson 10/1 (`psa_nj_nw10`)
   - SSS linear (`psa_nj_sss_linear`)
   - MSA+NJ (`msa_nj`)
 
-Figure 1 (`sss_binned_tcsr2_3methods`):
+Figure 1 (`sss_binned_tcsr2_4methods`):
     Bins HOGs by `mean_sss` in 0.2 increments ([0.0, 0.2) to [0.8, 1.0]),
     plots Mean +/- SEM of original-tree TCSr2, and annotates each bin with:
       - sample count N
       - mean MSA gap rate (%)
-      - win rate (%) of each method vs MSA+ML (`msa_ml`, excluding ties)
+      - win rate (%) of GP10, SSS linear, and MSA+NJ vs MSA+ML (excluding ties)
 
-Figure 2 (`seqlen_binned_tcsr2_3methods`):
+Figure 2 (`seqlen_binned_tcsr2_4methods`):
     Bins HOGs by mean sequence length (aa) into [<200, 200-350, 350-500, >=500],
-    and plots Mean +/- SEM of original-tree TCSr2.
+    plots Mean +/- SEM of original-tree TCSr2, and annotates each bin with:
+      - win rate (%) of GP10, SSS linear, and MSA+NJ vs MSA+ML (excluding ties)
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ MSA_ROOT = "/Users/aibarakazuki/ampliphy_tcsr/results_max"
 OUT_DIR = os.path.join(REPO_ROOT, "results_evalue_bench", "plots")
 
 TARGET_METHODS: List[Tuple[str, str, str, str]] = [
+    ("msa_ml", "MSA+ML", "#d62728", "D"),
     ("psa_nj_nw10", "Global Poisson 10/1", "#1f77b4", "o"),
     ("psa_nj_sss_linear", "SSS linear", "#2ca02c", "s"),
     ("msa_nj", "MSA+NJ", "#ff7f0e", "^"),
@@ -253,7 +256,7 @@ def plot_sss_binned(
 
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 6.2), sharey=True)
     x_positions = np.arange(len(SSS_BINS), dtype=float)
-    offsets = [-0.14, 0.0, 0.14]
+    offsets = [-0.18, -0.06, 0.06, 0.18]
 
     print("\n=== SSS-Binned Summary ===")
     for ax, (clade, title) in zip(
@@ -355,13 +358,13 @@ def plot_sss_binned(
         labels,
         loc="upper center",
         bbox_to_anchor=(0.5, 0.935),
-        ncol=3,
+        ncol=4,
         frameon=True,
         framealpha=0.95,
     )
     axes[0].set_ylabel("Original-Tree TCSr2 Score (Mean ± SEM, unitless)")
     fig.suptitle(
-        "TCSr2 by Mean SSS Bin (0.2 intervals): Global Poisson 10/1 vs SSS linear vs MSA+NJ",
+        "TCSr2 by Mean SSS Bin (0.2 intervals): MSA+ML vs Global Poisson 10/1 vs SSS linear vs MSA+NJ",
         fontsize=13,
         fontweight="bold",
         y=0.98,
@@ -397,9 +400,9 @@ def plot_seqlen_binned(
         }
     )
 
-    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 6.0), sharey=True)
     x_positions = np.arange(len(SEQLEN_BINS), dtype=float)
-    offsets = [-0.14, 0.0, 0.14]
+    offsets = [-0.18, -0.06, 0.06, 0.18]
 
     print("\n=== Sequence-Length-Binned Summary ===")
     for ax, (clade, title) in zip(
@@ -407,16 +410,32 @@ def plot_seqlen_binned(
     ):
         df = clade_dfs[clade]
         bin_labels: List[str] = []
+        annot_lines: List[Tuple[int, str]] = []
 
-        for lo, hi, label in SEQLEN_BINS:
+        for b_idx, (lo, hi, label) in enumerate(SEQLEN_BINS):
             sub = df[(df["mean_seq_len"] >= lo) & (df["mean_seq_len"] < hi)]
             n_hog = len(sub)
             bin_labels.append(f"{label}\n(N={n_hog})")
+            gp_w, _, _, _ = compute_win_rate_vs_ml(sub, "psa_nj_nw10")
+            sss_w, _, _, _ = compute_win_rate_vs_ml(sub, "psa_nj_sss_linear")
+            nj_w, _, _, _ = compute_win_rate_vs_ml(sub, "msa_nj")
+
+            def fmt_w(val: float) -> str:
+                return f"{val:.0f}%" if not np.isnan(val) else "tie"
+
+            annot = (
+                f"vs ML:\n"
+                f"GP10: {fmt_w(gp_w)}\n"
+                f"SSS: {fmt_w(sss_w)}\n"
+                f"NJ: {fmt_w(nj_w)}"
+            )
+            annot_lines.append((b_idx, annot))
             print(
                 f"{clade:10s} | {label:11s} | N={n_hog:2d} | "
-                f"GP10={sub['psa_nj_nw10'].mean():.4f} | "
-                f"SSS={sub['psa_nj_sss_linear'].mean():.4f} | "
-                f"NJ={sub['msa_nj'].mean():.4f}"
+                f"ML={sub['msa_ml'].mean():.4f} | "
+                f"GP10={sub['psa_nj_nw10'].mean():.4f} (win {fmt_w(gp_w)}) | "
+                f"SSS={sub['psa_nj_sss_linear'].mean():.4f} (win {fmt_w(sss_w)}) | "
+                f"NJ={sub['msa_nj'].mean():.4f} (win {fmt_w(nj_w)})"
             )
 
         for m_idx, (col, label, color, marker) in enumerate(TARGET_METHODS):
@@ -448,22 +467,48 @@ def plot_seqlen_binned(
                 alpha=0.9,
             )
 
+        for b_idx, text in annot_lines:
+            ax.text(
+                x_positions[b_idx],
+                0.02,
+                text,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                va="bottom",
+                fontsize=8.2,
+                bbox=dict(
+                    boxstyle="round,pad=0.25",
+                    facecolor="#f8f9fa",
+                    edgecolor="#cccccc",
+                    alpha=0.92,
+                ),
+            )
+
         ax.set_xticks(x_positions)
         ax.set_xticklabels(bin_labels)
         ax.set_xlabel("Mean Sequence Length Bin (aa)")
         ax.set_title(title, fontweight="bold")
         ax.grid(axis="y", linestyle="--", alpha=0.45)
-        ax.set_ylim(0.45, 1.00)
-        ax.legend(loc="best", frameon=True, framealpha=0.9)
+        ax.set_ylim(0.30, 1.03)
 
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.935),
+        ncol=4,
+        frameon=True,
+        framealpha=0.95,
+    )
     axes[0].set_ylabel("Original-Tree TCSr2 Score (Mean ± SEM, unitless)")
     fig.suptitle(
-        "TCSr2 by Mean Sequence Length Bin: Global Poisson 10/1 vs SSS linear vs MSA+NJ",
+        "TCSr2 by Mean Sequence Length Bin: MSA+ML vs Global Poisson 10/1 vs SSS linear vs MSA+NJ",
         fontsize=13,
         fontweight="bold",
         y=0.98,
     )
-    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.89])
 
     for ext in ("png", "pdf"):
         out_path = f"{out_prefix}.{ext}"
@@ -479,10 +524,10 @@ def main() -> None:
         "bacteria": load_clade_dataframe("bacteria"),
     }
     plot_sss_binned(
-        clade_dfs, os.path.join(OUT_DIR, "sss_binned_tcsr2_3methods")
+        clade_dfs, os.path.join(OUT_DIR, "sss_binned_tcsr2_4methods")
     )
     plot_seqlen_binned(
-        clade_dfs, os.path.join(OUT_DIR, "seqlen_binned_tcsr2_3methods")
+        clade_dfs, os.path.join(OUT_DIR, "seqlen_binned_tcsr2_4methods")
     )
 
 

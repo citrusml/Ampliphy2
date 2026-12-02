@@ -1,3 +1,19 @@
+最終更新: 2026-12-02 13:15
+
+## 📈 進捗状況
+- [x] 完了: SSS 0.2刻み・配列長別プロットに `MSA+ML` 追加および配列長別 vs `MSA+ML` 勝率注記 (`analysis/plot_sss_and_length_bins.py`) (完了日: 12/02)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `sss_binned_tcsr2` と `seqlen_binned_tcsr2` の両方に `MSA+ML` (`msa_ml`) の系列を追加し、配列長別プロットにも各ビンでの vs `MSA+ML` 勝率を注記したい。
+- **[解決策]**: `analysis/plot_sss_and_length_bins.py` を4手法対応 (`MSA+ML`, `Global Poisson 10/1`, `SSS linear`, `MSA+NJ`) に拡張し、`seqlen_binned_tcsr2_4methods` にも `vs ML` 勝率ボックスを配置（`ylim(0.30, 1.03)`・上部4列凡例）して `results_evalue_bench/plots/` へ出力した。
+- **[パラメータ]**: `4 methods`, `Length bins (aa): <200, 200-350, 350-500, >=500`, `Mean ± SEM`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. `results_evalue_bench/plots/sss_binned_tcsr2_4methods.png` および `seqlen_binned_tcsr2_4methods.png` を確認する（特に短配列 `<200 aa` での `MSA+ML` 低下と距離法の優位性）
+2. 必要に応じて Bacteria の GTDB R232 版 `ori` 結果でも同様の層別解析を行うか検討する
+
+---
 最終更新: 2026-12-02 13:10
 
 ## 📈 進捗状況
