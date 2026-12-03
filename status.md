@@ -1,3 +1,18 @@
+最終更新: 2026-12-04 03:42
+
+## 📈 進捗状況
+- [x] 完了: MaxAlign の効果・除去配列特徴に関する考察を `discussion.md` に追記 (完了日: 12/04)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: MaxAlign による悪化 HOG の回復と改善 HOG の低下（特に Bacteria `MSA+ML`）、および除去配列の特徴（短鎖・高ギャップ・高同一性）を考察ドキュメントにまとめたい。
+- **[解決策]**: `discussion.md` に 3 セクション構成で定量表・メカニズム・パイプライン設計への示唆を追記した。
+- **[パラメータ]**: `discussion.md`, `maxalign_effect_on_degraded_hogs.png`, `results_max/{eukaryota,bacteria}/msa/*.amp.fa (N=100 each)`
+
+## 🚀 次に行うこと (Next Actions)
+1. 論文・発表資料作成時に `discussion.md` の MaxAlign 考察（距離法での回復 vs ML 法での有益部分配列の喪失）を参照する
+
+---
 最終更新: 2026-12-04 03:03
 
 ## 📈 進捗状況
