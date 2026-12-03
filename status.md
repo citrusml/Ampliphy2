@@ -1,3 +1,18 @@
+最終更新: 2026-12-04 03:03
+
+## 📈 進捗状況
+- [x] 完了: MaxAlign 適用による精度悪化 HOG (`enr < ori`) の変化・回復率解析および可視化 (`analysis/plot_maxalign_degraded_hogs.py`) (完了日: 12/04)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: 全体平均では `maxa_on` と `maxa_off` の差が小さく見える（特に `MSA+ML` や Bacteria）が、配列追加で元々精度が悪化した HOG (`tcsr2_enr(maxa_off) < tcsr2_ori`) に限定した場合に MaxAlign がどう作用しているか確認したい。
+- **[解決策]**: `analysis/plot_maxalign_degraded_hogs.py` を作成し、`maxa_off_keep_on` vs `maxa_on_keep_on`（全5水準 E-value）を層別集計して `results_evalue_bench/plots/maxalign_effect_on_degraded_hogs.{png,pdf}` を出力した。
+- **[パラメータ]**: `keep_on`, `5 E-values (1e-100..1)`, `Eukaryota / Bacteria (N=500 pairs each)`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. [maxalign_effect_on_degraded_hogs.png](results_evalue_bench/plots/maxalign_effect_on_degraded_hogs.png) の結果を踏まえ、特に距離法（`FastME`/`MSA+NJ`）での MaxAlign の有効性と Bacteria `MSA+ML` でのトレードオフ（改善HOGの低下）を考察へ反映する
+
+---
 最終更新: 2026-12-02 13:15
 
 ## 📈 進捗状況
