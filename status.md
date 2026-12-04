@@ -1,3 +1,18 @@
+最終更新: 2026-12-04 09:49
+
+## 📈 進捗状況
+- [x] 完了: Mean SSS (0.2刻み) × 平均配列長別の vs `MSA+ML` 勝率 2D ヒートマップ作成 (`analysis/plot_sss_length_winrate_heatmap.py`) (完了日: 12/04)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: 横軸 `mean_sss`（0.2刻み）、縦軸 平均配列長（`<200`, `200–350`, `350–500`, `≥500` aa）の各ビンにおける `MSA+ML` に対する `MSA+NJ`、`PSA+NJ (Poisson 10/1)`、`PSA+NJ (SSS linear)` の勝率を2次元で可視化したい。
+- **[解決策]**: `analysis/plot_sss_and_length_bins.py` のデータ読み込み・ビン定義・勝率計算関数を再利用して `analysis/plot_sss_length_winrate_heatmap.py` を作成し、2×3（Eukaryota / Bacteria × 3手法）のヒートマップ `results_evalue_bench/plots/sss_seqlen_winrate_heatmap.{png,pdf}` を出力した。
+- **[パラメータ]**: `SSS bins: 0.2刻み`, `Length bins (aa): <200, 200-350, 350-500, >=500`, `Win rate = 100*W/(W+L)`, `300 DPI PNG & PDF`
+
+## 🚀 次に行うこと (Next Actions)
+1. [sss_seqlen_winrate_heatmap.png](results_evalue_bench/plots/sss_seqlen_winrate_heatmap.png) を確認し、短鎖（`<200 aa`）と低 SSS × 長鎖（`≥500 aa`）における距離法 vs ML の勝率傾向を考察へ反映する
+
+---
 最終更新: 2026-12-04 03:42
 
 ## 📈 進捗状況
