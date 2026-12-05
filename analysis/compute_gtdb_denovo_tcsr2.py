@@ -28,6 +28,7 @@ from src.tcsr2 import compute_tree_tcsr2
 DENOVO_VARIANTS: Tuple[str, ...] = (
     "denovo_maxa_on",
     "denovo_maxa_off",
+    "denovo_maxa_on_realign",
 )
 
 DENOVO_METHODS: Tuple[str, ...] = (

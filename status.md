@@ -1,3 +1,19 @@
+最終更新: 2026-12-06 02:35
+
+## 📈 進捗状況
+- [x] 完了: `de novo` MaxAlign 後・残存配列での MAFFT 再構築パイプライン (`denovo_maxa_on_realign`) および `mafftserver0~2` 限定設定を作成 (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo_maxa_on_realign` 実行待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: 既存の `denovo.nf` (`denovo_maxa_on`) では `maxalign.pl -p` 適用後の MSA をそのまま系統推定に使っており、残存配列での MAFFT 再アライメントを行っていなかった。また、現在クラスタ上で `mafftserver0~2` のみ利用可能。
+- **[解決策]**: 既存の `e_<ev>/denovo_maxa_on/msa/*.fa` を入力にギャップ除去 → `mafft --auto` 再構築 → 4手法の系統推定・`imp`・TCS/TCSr2 を実行する `configs/evalue_benchmark/denovo_realign.nf`、`mafftserver0~2` 制限用の `configs/cluster_dynamic_evalue_mafft02.config`、および投入スクリプト `scripts/run_evalue_denovo_realign.sh` を作成した。あわせて `analysis/compute_gtdb_denovo_tcsr2.py` も `denovo_maxa_on_realign` に対応させた。
+- **[パラメータ]**: `variant: denovo_maxa_on_realign`, `-m "mafftserver0 mafftserver1 mafftserver2"`, `work_dir: work_denovo_realign`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull origin main` 後、`bsub < scripts/run_evalue_denovo_realign.sh` を投入する
+2. 完了後、Bacteria の GTDB 評価用に `bsub -m "mafftserver0 mafftserver1 mafftserver2" < scripts/run_gtdb_denovo_tcsr2.sh` を再実行する
+
+---
 最終更新: 2026-12-06 01:07
 
 ## 📈 進捗状況
