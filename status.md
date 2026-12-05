@@ -1,3 +1,18 @@
+最終更新: 2026-12-06 01:07
+
+## 📈 進捗状況
+- [x] 完了: Bacteria `results_evalue_bench` の `de novo` (`enr` / `imp`) に対する GTDB ベース TCSr2 一括計算スクリプト作成 (`analysis/compute_gtdb_denovo_tcsr2.py`, `scripts/run_gtdb_denovo_tcsr2.sh`) (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `results_evalue_bench/bacteria/report/denovo_tcs_summary.tsv` および `denovo_imp_tcs_summary.tsv` は NCBI Taxonomy ベースのため、Bacteria `de novo` (`denovo_maxa_on` / `denovo_maxa_off` × 4手法 × 5 E-value) の GTDB 版 TCSr2 を算出したい。
+- **[解決策]**: `analysis/compute_gtdb_denovo_tcsr2.py` および `scripts/run_gtdb_denovo_tcsr2.sh` を作成し、`gtdb_denovo_tcs_summary.tsv` と `gtdb_denovo_imp_tcs_summary.tsv` を出力できるようにした。
+- **[パラメータ]**: `variants: denovo_maxa_on, denovo_maxa_off`, `methods: msa_ml, fastme_poisson, msa_nj, gs_poisson`, `GTDB: taxonomy/gtdb_bac_taxa.tsv`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull origin main` 後、`bsub < scripts/run_gtdb_denovo_tcsr2.sh` を実行する
+
+---
 最終更新: 2026-12-06 00:57
 
 ## 📈 進捗状況
