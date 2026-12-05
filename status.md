@@ -1,3 +1,18 @@
+最終更新: 2026-12-06 00:57
+
+## 📈 進捗状況
+- [x] 完了: `results_denovo` 用 NCBI & GTDB ベース TCSr2 一括計算スクリプト・LSFジョブ作成 (`analysis/compute_denovo_tcsr2.py`, `scripts/run_denovo_tcsr2.sh`) および Actinobacteria GTDB 系統表作成 (`taxonomy/gtdb_act_taxa.tsv`) (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo` 完了待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `results_denovo/`（`ampliphy.nf` ベース）では `tcs.py` のみ実行され `src.tcsr2` が算出されないため、事後に一括計算し、さらに `bacteria` と `actinomycete` については GTDB ベースの TCSr2 も算出したい。
+- **[解決策]**: `analysis/fetch_gtdb_bac_lineage.py` で `act_taxa.tsv` の全50種を GTDB API から取得（50/50一致）して `taxonomy/gtdb_act_taxa.tsv` を生成。`ori`, `amp`, `enr`（未保存時は `input_fasta` の元配列IDで `amp.nwk` から自動剪定）, `imp` を一括評価し `denovo_tcsr2_summary.tsv` と `gtdb_denovo_tcsr2_summary.tsv` を出力する `analysis/compute_denovo_tcsr2.py` および `scripts/run_denovo_tcsr2.sh` を作成した。
+- **[パラメータ]**: `taxa: eukaryota,amniota,bacteria,actinomycete`, `GTDB: bacteria (gtdb_bac_taxa.tsv) & actinomycete (gtdb_act_taxa.tsv)`
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull` し、`bsub < scripts/run_denovo_tcsr2.sh` を投入して `results_denovo/*/report/{denovo_tcsr2_summary.tsv,gtdb_denovo_tcsr2_summary.tsv}` を生成する
+
+---
 最終更新: 2026-12-04 09:49
 
 ## 📈 進捗状況
