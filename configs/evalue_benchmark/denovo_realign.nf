@@ -32,10 +32,10 @@ process denovo_realign_msa {
         pattern: '*.denovo.fa', saveAs: { _fn -> "${id}.fa" }
 
     input:
-        tuple val(id), val(eval_val), val(variant), path(post_maxalign_fa), path(ori_fa)
+        tuple val(id), val(eval_val), val(variant), path(post_maxalign_fa, stageAs: 'post_maxalign.fa'), path(ori_fa, stageAs: 'ori.fa')
 
     output:
-        tuple val(id), val(eval_val), val(variant), path("${id}.denovo.fa"), path("${id}.denovo.poisson.phy"), path(ori_fa), path(post_maxalign_fa), emit: denovo_data
+        tuple val(id), val(eval_val), val(variant), path("${id}.denovo.fa"), path("${id}.denovo.poisson.phy"), path('ori.fa'), path('post_maxalign.fa'), emit: denovo_data
 
     script:
         def threads = task.cpus ?: 4

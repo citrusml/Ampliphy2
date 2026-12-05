@@ -1,3 +1,17 @@
+最終更新: 2026-12-06 02:40
+
+## 📈 進捗状況
+- [x] 完了: `denovo_realign.nf` の入力ファイル名衝突 (`E1027632.fa`) を `stageAs` で修正 (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo_maxa_on_realign` 実行中)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `denovo_realign_msa` で `post_maxalign_fa` (`denovo_maxa_on/msa/<id>.fa`) と `ori_fa` (`input_fasta/<taxon>/<id>.fa`) のファイル名が同一のため Nextflow が `input file name collision` エラーを出した。
+- **[解決策]**: `denovo_realign.nf` の `input:` で `stageAs: 'post_maxalign.fa'` および `stageAs: 'ori.fa'` を指定して別名ステージングするように修正した。
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull origin main` 後、`bsub < scripts/run_evalue_denovo_realign.sh` を再投入する
+
+---
 最終更新: 2026-12-06 02:35
 
 ## 📈 進捗状況
