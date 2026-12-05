@@ -1,3 +1,17 @@
+最終更新: 2026-12-06 02:43
+
+## 📈 進捗状況
+- [x] 完了: `mafftsrv0~2` ホスト名表記修正 (`mafftserver` → `mafftsrv`) および `queueSize = 60` 調整 (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo_maxa_on_realign` 実行待ち)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: ホスト指定が `mafftserver0~2` となっていたが、実クラスタのホスト名は `mafftsrv0`, `mafftsrv1`, `mafftsrv2` だったため `bsub` がジョブ投入を拒否していた。
+- **[解決策]**: `configs/cluster_dynamic_evalue_mafft02.config` と `scripts/run_evalue_denovo_realign.sh` を `mafftsrv0 mafftsrv1 mafftsrv2` に修正し、3台稼働に合わせて `queueSize = 60` に調整した。
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull origin main` 後、`bsub < scripts/run_evalue_denovo_realign.sh` を投入する
+
+---
 最終更新: 2026-12-06 02:40
 
 ## 📈 進捗状況

@@ -7,7 +7,7 @@
 #BSUB -J eval_denovo_realign
 #BSUB -n 2
 #BSUB -R "span[hosts=1]"
-#BSUB -m "mafftserver0 mafftserver1 mafftserver2"
+#BSUB -m "mafftsrv0 mafftsrv1 mafftsrv2"
 #BSUB -W 72:00
 #BSUB -cwd /home/citrusml2004/Ampliphy2
 #BSUB -o logs/evalue_bench/denovo_realign_%J.out
