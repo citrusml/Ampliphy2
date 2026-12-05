@@ -1,3 +1,18 @@
+最終更新: 2026-12-06 03:03
+
+## 📈 進捗状況
+- [x] 完了: `denovo_realign.nf` の `gotree prune` 対象リスト修正 (`_added_only.fa` 抽出) (完了日: 12/06)
+- [ ] 進行中: `de novo` 完了後の再出力 (進捗率: 90% / 課題: スパコン側 `de novo_maxa_on_realign` 実行中)
+
+## 🛠 技術的決定・メモ
+- **[課題]**: `denovo_infer_*` 全4手法が exit status 1 でリトライを繰り返していた。
+- **[原因]**: `denovo_realign_msa` が下流の `hom_fa` 枠に `post_maxalign.fa`（`ori` + 追加配列の両方を含む）を渡していたため、`denovo.nf` 側の `gotree prune` が元配列まで含めて全葉を削除し空の木になっていた。
+- **[解決策]**: `denovo_realign_msa` 内で `ori.fa` に含まれない追加配列のみを `_added_only.fa` として抽出し、7番目の要素として渡すように修正した。
+
+## 🚀 次に行うこと (Next Actions)
+1. スパコン上で `git pull origin main` 後、`bsub < scripts/run_evalue_denovo_realign.sh` を `-resume` で再投入する
+
+---
 最終更新: 2026-12-06 02:43
 
 ## 📈 進捗状況

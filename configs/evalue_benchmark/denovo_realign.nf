@@ -35,13 +35,23 @@ process denovo_realign_msa {
         tuple val(id), val(eval_val), val(variant), path(post_maxalign_fa, stageAs: 'post_maxalign.fa'), path(ori_fa, stageAs: 'ori.fa')
 
     output:
-        tuple val(id), val(eval_val), val(variant), path("${id}.denovo.fa"), path("${id}.denovo.poisson.phy"), path('ori.fa'), path('post_maxalign.fa'), emit: denovo_data
+        tuple val(id), val(eval_val), val(variant), path("${id}.denovo.fa"), path("${id}.denovo.poisson.phy"), path('ori.fa'), path('_added_only.fa'), emit: denovo_data
 
     script:
         def threads = task.cpus ?: 4
         """
         set -euo pipefail
-        awk '/^>/{print; next} {gsub(/-/, ""); print}' "${post_maxalign_fa}" > _unaligned.fa
+        awk '/^>/{print; next} {gsub(/-/, ""); print}' post_maxalign.fa > _unaligned.fa
+
+        awk '/^>/{print substr(\$1,2)}' ori.fa > _ori_ids.txt
+        awk -v kf="_ori_ids.txt" '
+            BEGIN { while ((getline l < kf) > 0) ori[l] = 1 }
+            /^>/ {
+                sid = substr(\$1, 2)
+                keep = !(sid in ori)
+            }
+            keep { print }
+        ' _unaligned.fa > _added_only.fa
 
         mafft --anysymbol --quiet --auto --thread ${threads} --threadit 0 _unaligned.fa \
         | awk '/^>/{if(x) print x; print; x=""; next} {x=x\$0} END{print x}' \
